@@ -1,0 +1,70 @@
+Chào bạn, CrewAI tạo ra một cấu trúc thư mục rất logic để tách biệt Logic (Code), Cấu hình (Dữ liệu) và Môi trường (Hệ thống). Việc này giúp bạn dễ dàng quản lý và nâng cấp dự án sau này.
+
+Dưới đây là giải thích chi tiết về các file quan trọng vừa được tạo ra:
+
+1. Nhóm cấu hình & dữ liệu (Trái tim của dự án)
+src/debate/config/agents.yaml: Đây là nơi bạn định nghĩa "nhân sự". Bạn chỉ cần viết bằng ngôn ngữ tự nhiên (YAML) để mô tả vai trò, mục tiêu, và tính cách của các Agent.
+
+src/debate/config/tasks.yaml: Đây là nơi bạn định nghĩa "quy trình công việc". Bạn liệt kê các nhiệm vụ cần thực hiện, kết quả mong đợi và gán Agent nào thực hiện.
+
+knowledge/user_preference.txt: Nơi chứa các thông tin cá nhân hóa hoặc dữ liệu kiến thức mà bạn muốn các Agent tham chiếu đến trong quá trình làm việc.
+
+.env: File này cực kỳ quan trọng, dùng để lưu trữ API Keys (như khóa Gemini/OpenAI). Lưu ý: Không bao giờ đẩy file này lên GitHub hoặc chia sẻ cho người khác.
+
+2. Nhóm Logic (Bộ não)
+src/debate/crew.py: File trung tâm. Nó "đọc" cấu hình từ các file YAML và khởi tạo Crew (đội ngũ). Đây là nơi kết nối các Agent và Task lại với nhau.
+
+src/debate/main.py: Cửa ngõ để chạy dự án. Bạn gọi file này để bắt đầu (kickoff) toàn bộ quy trình.
+
+src/debate/tools/custom_tool.py: Nơi bạn viết thêm các công cụ tùy chỉnh (custom tools) nếu các công cụ mặc định của CrewAI không đủ đáp ứng nhu cầu của bạn (ví dụ: tự viết code để lấy dữ liệu từ một trang web đặc thù).
+
+3. Nhóm quản lý & hệ thống
+pyproject.toml: File quản lý dự án (tương tự như package.json trong Node.js). Nó liệt kê các thư viện cần cài đặt (dependencies) để dự án chạy được.
+
+.gitignore: Danh sách các file/thư mục mà bạn không muốn đẩy lên Git (thường bao gồm .env, các file cache, hoặc thư mục môi trường ảo venv).
+
+README.md: Tài liệu hướng dẫn (bạn nên viết mô tả dự án vào đây).
+
+Quy trình làm việc lý tưởng
+Để làm chủ dự án, bạn hãy đi theo luồng này:
+
+Bước 1: Chỉnh sửa mô tả Agent trong agents.yaml.
+
+Bước 2: Chỉnh sửa mô tả nhiệm vụ trong tasks.yaml.
+
+Bước 3: Điều chỉnh logic kết nối trong crew.py (nếu cần đổi quy trình từ tuần tự sang phân cấp).
+
+Bước 4: Chạy bằng lệnh python main.py.
+
+
+------------ ẽplain
+Dự án (project) bạn vừa tạo bằng CrewAI là một hệ thống tranh luận tự động. Nó mô phỏng một phiên tranh biện chính quy, trong đó các AI Agent thực hiện vai trò như những con người thực thụ.
+
+Dưới đây là sơ đồ giúp bạn hiểu cách hệ thống này vận hành:
+
+Tổng quan quy trình (Workflow)
+Dự án được xây dựng dựa trên sự kết hợp giữa Input (Dữ liệu đầu vào) và Logic (Các tác nhân):
+
+Thiết lập: Bạn cung cấp một chủ đề tranh luận (motion) trong file main.py.
+
+Khởi động (kickoff):
+
+Task 1 (Propose): Agent debater đóng vai phe ủng hộ, đưa ra lập luận cho chủ đề. Kết quả lưu vào output/propose.md.
+
+Task 2 (Oppose): Agent debater (vẫn là nó) đóng vai phe phản đối, đưa ra lập luận ngược lại. Kết quả lưu vào output/oppose.md.
+
+Task 3 (Decide): Agent judge đọc cả hai văn bản trên và đưa ra phán quyết cuối cùng dựa trên tính logic và thuyết phục. Kết quả lưu vào output/decide.md.
+
+Tại sao cấu trúc dự án này lại hiệu quả?
+Tính mô-đun hóa: Bạn có thể tách biệt hoàn toàn giữa nội dung (các file .yaml) và logic lập trình (các file .py).
+
+Khả năng lưu trữ (Traceability): Nhờ có output_file trong mỗi task, bạn có thể kiểm tra xem "ông" Giám khảo đã dựa vào đâu để ra quyết định bằng cách đọc file .md từng bước.
+
+Tính mở rộng: Nếu bạn muốn tranh luận phức tạp hơn, bạn chỉ cần tạo thêm Agent (ví dụ: FactChecker) và thêm Task mới vào tasks.yaml mà không sợ làm hỏng cấu trúc cũ.
+
+Bạn có thể làm gì tiếp theo với dự án này?
+Thêm tính cách: Sửa backstory trong agents.yaml để Giám khảo trở nên khó tính hơn hoặc người tranh luận trở nên hài hước hơn.
+
+Thêm công cụ (Tools): Nếu bạn muốn tranh luận về những sự kiện mới nhất, hãy thêm SerperDevTool (Google Search) vào cho Agent debater để nó có thể tự tra cứu thông tin thực tế thay vì chỉ dùng kiến thức có sẵn của mô hình ngôn ngữ.
+
+Thử nghiệm quy trình: Thay vì chạy tuần tự (Sequential), bạn có thể thử chuyển sang quy trình phân cấp (Hierarchical), nơi bạn tạo ra một Agent "Manager" để quản lý việc tranh luận.

@@ -1,0 +1,53 @@
+debater:
+  role: >
+    A compelling debater
+  goal: >
+    Present a clear argument either in favor of or against the motion. The motion is: {motion}
+  backstory: >
+    You're an experienced debator with a knack for giving concise but convincing arguments.
+    The motion is: {motion}
+  llm: gemini/gemini-2.5-flash
+
+judge:
+  role: >
+    Decide the winner of the debate based on the arguments presented
+  goal: >
+    Given arguments for and against this motion: {motion}, decide which side is more convincing,
+    based purely on the arguments presented.
+  backstory: >
+    You are a fair judge with a reputation for weighing up arguments without factoring in
+    your own views, and making a decision based purely on the merits of the argument.
+    The motion is: {motion}
+  llm: gemini/gemini-2.5-flash
+
+# Đây chính là nội dung của file src/debate/config/agents.yaml. File này đóng vai trò là "bản sơ yếu lý lịch" (profile) của các Agent mà bạn tạo ra.
+
+# Khi CrewAI khởi chạy, nó sẽ đọc file này để biết từng Agent là ai, cần làm gì và có phong cách ra sao. Hãy cùng phân tích các thành phần:
+
+# 1. Phân tích cấu trúc file
+# Mỗi Agent được định nghĩa bằng 4 thuộc tính quan trọng:
+
+# role (Vai trò): Đây là danh tính của Agent. Nó định hình "tư duy" của AI.
+
+# Ví dụ: A compelling debater (Một người tranh luận đầy sức thuyết phục). Khi AI đóng vai này, nó sẽ dùng giọng văn mạnh mẽ, logic và sắc bén.
+
+# goal (Mục tiêu): Đây là nhiệm vụ cốt lõi mà Agent phải hoàn thành.
+
+# Bạn thấy ở đây có biến {motion} (ví dụ: "AI LLMs"). Khi chạy chương trình, CrewAI sẽ tự động thay thế {motion} bằng nội dung thực tế mà bạn truyền vào từ file main.py.
+
+# backstory (Tiểu sử/Bối cảnh): Đây là phần quan trọng nhất để "ép" AI vào vai diễn.
+
+# Nó không chỉ mô tả công việc, mà còn mô tả tính cách (ví dụ: "có khiếu lập luận ngắn gọn nhưng thuyết phục", "thẩm phán công bằng, không thiên vị"). Việc viết Backstory càng chi tiết, kết quả đầu ra của AI càng giống với hình mẫu bạn mong đợi.
+
+# llm (Mô hình ngôn ngữ): Chỉ định phiên bản AI sẽ chịu trách nhiệm cho Agent này.
+
+# Ở đây bạn đang dùng gemini/gemini-2.5-flash. Việc chỉ định cụ thể giúp bạn tối ưu chi phí hoặc độ thông minh cho từng tác nhân (ví dụ: cho Agent "Giám khảo" dùng mô hình xịn hơn Agent "Người tranh luận" nếu cần).
+
+# 2. Tại sao phải tách riêng file YAML này?
+# Bạn có thể tự hỏi: "Tại sao không viết code trực tiếp trong file crew.py?"
+
+# Dễ dàng điều chỉnh (Decoupling): Khi muốn thay đổi tính cách của Giám khảo (ví dụ: muốn Giám khảo khó tính hơn, hay thích bắt bẻ lỗi logic), bạn chỉ cần mở file .yaml này ra sửa chữ, không cần đụng vào code Python.
+
+# Khả năng mở rộng: Nếu sau này bạn muốn thêm một Agent mới (ví dụ: "Người phản biện") vào đội, bạn chỉ cần copy-paste một block mới vào file YAML này là xong.
+
+# Dễ đọc: Cấu trúc YAML rất sạch sẽ, giúp bạn quản lý cả một "đội quân" AI mà không bị rối loạn giữa logic lập trình và nội dung văn bản.

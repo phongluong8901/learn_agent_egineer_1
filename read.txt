@@ -6,6 +6,21 @@ https://aistudio.google.com/api-keys?project=gen-lang-client-0069445796
 #--- install
 git clone https://github.com/ed-donner/agents.git
 
+-- 
+cd 1_foundations
+uv pip install -r requirements.txt
+
+uv add pypdf
+uv add pypdf openai python-dotenv gradio
+
+uv add ipykernel
+uv run python -m ipykernel install --user --name=venv_proj3 --display-name "Python (Proj3)"
+
+pip install openai-agents
+pip install google-genai
+pip install sendgrid
+pip install resend
+pip install -q -U google-generativeai
 -- n8n
 
 -- ngrok
@@ -53,3 +68,18 @@ llm = ChatOllama(
     model="qwen3:1.7b", 
     temperature=0 # Set bằng 0 để câu trả lời mang tính kỹ thuật, chính xác, ít "bay bổng"
 ) 
+
+#--- venv
+python -m venv .venv
+
+.venv\Scripts\activate
+
+-- go venv
+deactivate
+
+#---> dung uv
+uv --version
+uv sync
+
+uv venv
+uv pip install openai requests python-dotenv gradio pypdf ipython

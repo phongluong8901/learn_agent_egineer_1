@@ -1,0 +1,13 @@
+[project]
+name = "1-foundations"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "gradio>=5.49.1",
+    "ipykernel>=6.30.1",
+    "openai>=1.109.1",
+    "pypdf>=6.1.1",
+    "python-dotenv>=1.1.1",
+]

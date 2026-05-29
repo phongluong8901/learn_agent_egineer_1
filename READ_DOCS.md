@@ -1,5 +1,6 @@
-1. AUTO GEN
-   AutoGen là một framework mã nguồn mở được phát triển bởi Microsoft, cho phép tạo ra các hệ thống đa tác nhân (multi-agent systems) sử dụng các mô hình ngôn ngữ lớn (LLM).
+# 1. AUTO GEN
+
+AutoGen là một framework mã nguồn mở được phát triển bởi Microsoft, cho phép tạo ra các hệ thống đa tác nhân (multi-agent systems) sử dụng các mô hình ngôn ngữ lớn (LLM).
 
 Thay vì chỉ có một chatbot trả lời câu hỏi, AutoGen cho phép bạn tạo ra nhiều "tác nhân" (agent) khác nhau—mỗi tác nhân có vai trò riêng biệt—để chúng tự giao tiếp, phối hợp và giải quyết các nhiệm vụ phức tạp một cách tự động.
 
@@ -46,10 +47,89 @@ REST API: Khi bạn cấu hình node này trong n8n, n8n thực chất là một
 
 ---
 
-2. PHILIPs HUE N8N
+# 2. SendGrid
+
+SendGrid là một dịch vụ gửi email dựa trên đám mây (Cloud-based Email Delivery Service), chuyên dụng cho các nhà phát triển và doanh nghiệp.
+
+Trong bối cảnh dự án bạn đang thực hiện, SendGrid đóng vai trò là "cánh tay nối dài" giúp các Agent của bạn thực sự gửi được email đến hòm thư của khách hàng thay vì chỉ in nội dung ra màn hình.
+
+Dưới đây là các tác dụng chính của SendGrid:
+
+1. Giải quyết vấn đề gửi email hàng loạt
+   Việc gửi email trực tiếp từ server của cá nhân hoặc từ một script Python đơn giản thường gặp rắc rối vì:
+
+Dễ vào mục Spam: Các nhà cung cấp email (như Gmail, Outlook) có các bộ lọc bảo mật rất khắt khe. Nếu gửi từ một IP không uy tín, email của bạn sẽ bị chặn ngay lập tức. SendGrid có hệ thống hạ tầng IP uy tín cao, giúp email của bạn dễ dàng lọt vào Inbox.
+
+Giới hạn gửi: Các dịch vụ email cá nhân thường giới hạn số lượng email gửi đi mỗi ngày. SendGrid được thiết kế để gửi hàng nghìn, thậm chí hàng triệu email cùng lúc.
+
+2. Cung cấp API mạnh mẽ cho lập trình viên
+   Đây là lý do chính khiến dự án của bạn chọn SendGrid. Thay vì phải cấu hình các giao thức phức tạp như SMTP, bạn chỉ cần dùng API Key và gọi hàm qua thư viện của họ.
+
+Trong code của bạn, sg.client.mail.send.post chính là lệnh gọi API để gửi nội dung email mà Agent đã soạn thảo lên hệ thống của SendGrid.
+
+3. Theo dõi và phân tích (Analytics)
+   SendGrid cung cấp một bảng điều khiển (Dashboard) để bạn theo dõi trạng thái của các email đã gửi:
+
+Email đã được mở chưa?
+
+Người nhận có click vào đường link trong email không?
+
+Email có bị trả về (Bounce) hay không?
+Thông tin này rất quan trọng để tối ưu hóa chiến dịch bán hàng (Sales Automation) của bạn.
+
+4. Quản lý xác thực người gửi
+   Để đảm bảo email không bị coi là giả mạo, SendGrid cung cấp công cụ xác thực (Sender Authentication). Đó là lý do trong hướng dẫn của bạn có bước: "Verify a Single Sender". Điều này chứng minh với các hệ thống email khác rằng: "Tôi là chủ sở hữu của email này và tôi cho phép SendGrid thay mặt tôi gửi thư".
+
+1. Gói Free hiện tại của SendGrid:
+   Số lượng email: Bạn có thể gửi tới 100 email mỗi ngày miễn phí vĩnh viễn.
+
+Tính năng: Truy cập vào đầy đủ các API (Web API, SMTP API), cho phép bạn tích hợp code vào project của mình như bạn đang làm.
+
+Phù hợp: Rất tốt để thực hành, chạy các dự án nhỏ, hoặc xây dựng các bản thử nghiệm (MVP) như hệ thống Sales Automation mà bạn đang học.
+
+2. Khi nào bạn phải trả phí?
+   Nếu dự án của bạn vượt quá hạn mức, bạn sẽ cần nâng cấp lên các gói trả phí:
+
+Khi vượt quá 100 email/ngày: Hệ thống sẽ không gửi tiếp được nếu bạn vẫn dùng gói miễn phí.
+
+Khi bạn muốn thêm các tính năng nâng cao: Ví dụ như yêu cầu về hỗ trợ kỹ thuật nhanh, các công cụ phân tích chuyên sâu hơn, hoặc gửi số lượng lớn email mỗi ngày (hàng nghìn, hàng chục nghìn email).
 
 ---
 
-2. PHILIPs HUE N8N
+3. CrewAI
+   CrewAI là một khung làm việc (framework) mã nguồn mở mạnh mẽ được thiết kế để tạo ra các đội ngũ tác nhân AI (AI agents) có khả năng phối hợp làm việc cùng nhau. Thay vì chỉ dựa vào một mô hình AI duy nhất để xử lý toàn bộ công việc, CrewAI cho phép bạn phân chia các nhiệm vụ phức tạp thành nhiều vai trò chuyên biệt, giống như cách tổ chức một đội ngũ nhân sự trong thực tế.
+
+Các thành phần cốt lõi của CrewAI
+Để vận hành một "đội ngũ" trong CrewAI, bạn cần xác định ba yếu tố chính:
+
+Agents (Tác nhân): Là những thực thể AI được gán cho một vai trò cụ thể, mục tiêu riêng và các công cụ (tools) cần thiết. Ví dụ: một "Nhà nghiên cứu thị trường", một "Người viết nội dung", hoặc một "Chuyên gia phân tích dữ liệu".
+
+Tasks (Nhiệm vụ): Là các công việc cụ thể mà các Agents cần thực hiện. Mỗi nhiệm vụ bao gồm mô tả công việc, kết quả mong đợi và người thực hiện (Agent).
+
+Process (Quy trình): Cách thức các Agents phối hợp làm việc. Có hai cơ chế chính:
+
+Sequential (Tuần tự): Các nhiệm vụ được thực hiện lần lượt theo quy trình.
+
+Hierarchical (Phân cấp): Một "quản lý" (manager) AI sẽ điều phối công việc cho các tác nhân khác.
+
+Tại sao nên sử dụng CrewAI?
+Tính phối hợp: Các tác nhân có thể "trò chuyện" và chia sẻ kết quả với nhau để hoàn thành mục tiêu chung.
+
+Tự động hóa phức tạp: Phù hợp cho các quy trình làm việc đòi hỏi nhiều bước như: nghiên cứu thông tin, tổng hợp tài liệu, lập kế hoạch và sáng tạo nội dung.
+
+Tích hợp linh hoạt: Dễ dàng kết nối với các công cụ bên ngoài như Google Search, thư viện lập trình, hoặc các API khác để thu thập dữ liệu và thực hiện hành động.
+
+Mã nguồn mở: Bạn có thể tùy chỉnh sâu các mô hình AI (như sử dụng GPT-4, Claude hoặc các mô hình nội bộ qua Ollama) để phù hợp với yêu cầu bảo mật và hiệu năng.
+
+Ví dụ ứng dụng thực tế
+Bạn có thể xây dựng một đội ngũ gồm 2 tác nhân để tự động viết bài blog:
+
+Agent 1 (Researcher): Lên mạng tìm kiếm thông tin mới nhất về một chủ đề.
+
+Agent 2 (Writer): Nhận kết quả từ Agent 1 và biên soạn thành một bài viết hoàn chỉnh.
+
+---
+
+4. PHILIPs HUE N8N
 
 ---

@@ -1,0 +1,52 @@
+propose:
+  description: >
+    You are proposing the motion: {motion}.
+    Come up with a clear argument in favor of the motion.
+    Be very convincing.
+  expected_output: >
+    Your clear argument in favor of the motion, in a concise manner.
+  agent: debater
+  output_file: output/propose.md
+
+oppose:
+  description: >
+    You are in opposition to the motion: {motion}.
+    Come up with a clear argument against the motion.
+    Be very convincing.
+  expected_output: >
+    Your clear argument against the motion, in a concise manner.
+  agent: debater
+  output_file: output/oppose.md
+decide:
+  description: >
+    Review the arguments presented by the debaters and decide which side is more convincing.
+  expected_output: >
+    Your decision on which side is more convincing, and why.
+  agent: judge
+  output_file: output/decide.md
+
+# Đây là file src/debate/config/tasks.yaml. Nếu file agents.yaml là bản sơ yếu lý lịch của các nhân viên, thì file này chính là bản mô tả công việc (Job Description/Workflow) cho từng nhiệm vụ cụ thể mà đội ngũ của bạn sẽ thực hiện.
+
+# Dưới đây là ý nghĩa chi tiết của các trường trong file này:
+
+# 1. Ý nghĩa của các thành phần
+# description (Mô tả): Hướng dẫn cụ thể cho Agent về những gì cần làm.
+
+# Bạn thấy ở đây có biến {motion}. Điều này giúp hệ thống của bạn linh hoạt: bạn có thể tranh luận về "AI", "Biến đổi khí hậu", hay "Giáo dục trực tuyến" chỉ bằng cách thay đổi giá trị của {motion} trong file main.py.
+
+# expected_output (Kết quả mong đợi): Đây là "kim chỉ nam" cho Agent. Nó định hình định dạng đầu ra (ví dụ: "cô đọng", "rõ ràng"). Nếu bạn muốn kết quả trả về dạng danh sách (bullet points) hay dạng bài luận, bạn hãy sửa ở đây.
+
+# agent: Định danh Agent nào sẽ thực hiện nhiệm vụ này (phải trùng với tên Agent bạn đã khai báo trong agents.yaml).
+
+# output_file: Tùy chọn cực kỳ hữu ích của CrewAI. Nó tự động lưu kết quả của từng nhiệm vụ vào một file riêng biệt trong thư mục output/. Điều này giúp bạn kiểm tra từng bước của quá trình tranh luận.
+
+# 2. Phân tích luồng công việc (Flow) của bạn
+# Dự án của bạn đang vận hành theo cơ chế Sequential (Tuần tự) mà bạn đã khai báo trong crew.py:
+
+# propose: Agent debater đóng vai "phe ủng hộ". Kết quả được lưu vào output/propose.md.
+
+# oppose: Agent debater lại đóng vai "phe phản đối". Kết quả được lưu vào output/oppose.md.
+
+# Lưu ý: Vì cả hai đều dùng cùng 1 Agent, bạn có thể thấy chúng có phong cách hành văn khá giống nhau. Nếu muốn tranh luận gay gắt hơn, bạn nên tạo thêm một Agent nữa (ví dụ: pro_debater và anti_debater) với backstory khác nhau.
+
+# decide: Agent judge đọc lại kết quả từ các bước trên và đưa ra phán quyết cuối cùng. Kết quả lưu vào output/decide.md.

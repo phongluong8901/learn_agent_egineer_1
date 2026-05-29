@@ -1,0 +1,25 @@
+
+#--- install
+pip install crewai
+uv add "crewai[google-genai]"
+
+--
+cd 3_crew_2
+
+crewai create crew debate
+-> src,knowlege, test
+
+crewai create crew financial_researcher
+
+--
+mkdir other
+
+#--- run
+cd debate
+crewai run
+
+
+#--- sua file puproject.toml
+dependencies = [
+    "crewai[tools]>=0.1.0"
+]
