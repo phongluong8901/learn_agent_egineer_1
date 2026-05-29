@@ -16,6 +16,20 @@ cd agents
 
 
 #--- git
+
+-- xoa remove cu
+git remote -v
+git remote remove origin
+
+-- them remote moi
+git remote add origin https://github.com/phongluong8901/learn_agent_egineer_1.git
+
+--
+git branch -M main
+git push -u origin main
+
+--
+
 git add .
 git commit -m ""
 
