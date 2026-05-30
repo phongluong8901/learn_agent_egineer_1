@@ -21,6 +21,16 @@ pip install google-genai
 pip install sendgrid
 pip install resend
 pip install -q -U google-generativeai
+pip install langgraph-checkpoint-sqlite
+
+pip install playwright
+playwright install
+
+pip install autogen-ext[openai]
+pip install autogen-ext[google]
+pip install autogen-ext[openai] autogen-core
+pip install autogen-agentchat
+
 -- n8n
 
 -- ngrok
@@ -28,6 +38,9 @@ pip install -q -U google-generativeai
 
 #--- run
 cd agents
+
+-- run 5_autogen -> 20 agents
+py world.py
 
 
 #--- git
@@ -63,6 +76,13 @@ git push -u origin ai_engineer_28052026
 from langchain_google_genai import ChatGoogleGenerativeAI
 llm = ChatGoogleGenerativeAI(model="models/gemini-3.1-flash-lite", temperature=0)
 
+
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash")
+llm_with_tools = llm.bind_tools(tools)
+
+
 from langchain_ollama import ChatOllama
 llm = ChatOllama(
     model="qwen3:1.7b", 
@@ -83,3 +103,8 @@ uv sync
 
 uv venv
 uv pip install openai requests python-dotenv gradio pypdf ipython
+
+
+#link
+https://ntfy.sh/phong_agent_notification
+https://smith.langchain.com/

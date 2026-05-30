@@ -63,3 +63,43 @@ class Creator(RoutedAgent):
         logger.info(f"** Agent {agent_name} is live")
         result = await self.send_message(messages.Message(content="Give me an idea"), AgentId(agent_name, "default"))
         return messages.Message(content=result.content)
+    
+# Lớp Creator này đóng vai trò là "AI Nhà máy" (Agent Factory). Thay vì chỉ thực hiện một nhiệm vụ, nó có khả năng tự lập trình (self-programming) bằng cách tạo ra các tác tử mới ngay trong khi hệ thống đang chạy.
+
+# Dưới đây là giải thích từng thành phần quan trọng:
+
+# 1. Bản chất của Creator (System Message)
+# Khả năng tự tạo: system_message thiết lập tư duy cho Creator: nó không chỉ tạo code, mà còn phải biết sáng tạo (thay đổi lĩnh vực kinh doanh, thay đổi mục tiêu).
+
+# Ràng buộc kỹ thuật: Nó được lệnh phải giữ đúng cấu trúc class (Agent, RoutedAgent, __init__) để hệ thống có thể hoạt động ổn định.
+
+# 2. Phương thức get_user_prompt()
+# Đây là "bản hướng dẫn" mà Creator gửi cho chính nó (thông qua AssistantAgent).
+
+# Nó đọc nội dung file agent.py gốc (template) và yêu cầu LLM "dựa vào template này, viết ra một phiên bản mới sáng tạo hơn". Điều này cho phép hệ thống nhân bản chính nó với những biến thể khác nhau.
+
+# 3. Phương thức xử lý tin nhắn (handle_my_message_type)
+# Đây là quy trình "tự động hóa sản xuất" của Creator:
+
+# Đọc yêu cầu: Nhận tên file cần tạo (ví dụ: agent1.py).
+
+# Tạo code bằng AI: Gửi prompt (template + yêu cầu sáng tạo) cho _delegate. Kết quả nhận được là một đoạn code Python hoàn chỉnh.
+
+# Lưu code: Ghi đoạn code đó vào file .py mới trên đĩa cứng.
+
+# Đăng ký động (Dynamic Registration):
+
+# importlib.import_module(agent_name): Nạp module vừa tạo vào bộ nhớ chương trình ngay lập tức.
+
+# await module.Agent.register(...): Đây là bước then chốt. Nó đăng ký tác tử mới vào runtime của hệ thống. Tác tử này sẽ "sống" và sẵn sàng nhận tin nhắn mà không cần dừng hay chạy lại chương trình chính.
+
+# Kích hoạt tác tử: Cuối cùng, nó gửi một tin nhắn "Give me an idea" đến tác tử mới để kiểm tra xem tác tử đó có hoạt động bình thường hay không.
+
+# Tóm tắt tư duy hệ thống
+# Bạn có thể hình dung Creator hoạt động như một nhà máy in 3D:
+
+# Template: Bản thiết kế gốc.
+
+# Creator: Máy in 3D.
+
+# Kết quả: Một sản phẩm mới (tác tử mới) được "in" ra, sau đó được cắm vào hệ thống điện (đăng ký vào runtime) và bắt đầu hoạt động ngay lập tức.

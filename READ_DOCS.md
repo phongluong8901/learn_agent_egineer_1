@@ -130,6 +130,34 @@ Agent 2 (Writer): Nhận kết quả từ Agent 1 và biên soạn thành một 
 
 ---
 
-4. PHILIPs HUE N8N
+5. AUTOGEN
+   AutoGen là một khung làm việc (framework) mã nguồn mở do Microsoft phát triển, cho phép tạo ra các hệ thống AI bằng cách sử dụng nhiều tác nhân AI (multi-agent) phối hợp với nhau để giải quyết các nhiệm vụ phức tạp.
+
+Thay vì dựa vào một mô hình ngôn ngữ lớn (LLM) đơn lẻ để thực hiện mọi thứ, AutoGen chia nhỏ công việc thành nhiều tác nhân chuyên biệt, mỗi tác nhân có vai trò và khả năng riêng.
+
+Các thành phần chính của AutoGen
+Tác nhân (Agents): Là các thực thể AI có thể trò chuyện với nhau. Mỗi tác nhân được định nghĩa bởi các khả năng cụ thể (ví dụ: một tác nhân chuyên viết code, một tác nhân chuyên kiểm tra lỗi, một tác nhân chuyên tìm kiếm thông tin trên web).
+
+Khả năng phối hợp (Conversable): Các tác nhân này có thể "nói chuyện" với nhau để giải quyết vấn đề. Bạn có thể thiết lập các quy trình làm việc (workflows) phức tạp, nơi các tác nhân tự động thảo luận, phản hồi và sửa lỗi cho nhau.
+
+Khả năng tùy biến (Customizable): Bạn có thể tích hợp các công cụ bên ngoài (tools) vào các tác nhân, cho phép chúng thực thi code, truy cập API hoặc tương tác với cơ sở dữ liệu.
+
+Tại sao AutoGen lại quan trọng?
+Giải quyết nhiệm vụ phức tạp: Các tác nhân có thể chia nhỏ một nhiệm vụ lớn thành nhiều bước logic. Ví dụ: Tác nhân A viết một đoạn code, Tác nhân B chạy thử code đó, nếu có lỗi, Tác nhân B gửi phản hồi để Tác nhân A sửa lại.
+
+Tăng độ chính xác: Thông qua quá trình phản biện và kiểm tra chéo giữa các tác nhân, các sai sót hoặc "ảo giác" (hallucinations) của AI thường được giảm thiểu đáng kể.
+
+Tính tự động hóa cao: Một khi quy trình được thiết lập, hệ thống có thể hoạt động mà không cần sự can thiệp liên tục từ con người, giúp tăng hiệu suất trong các công việc như phát triển phần mềm, phân tích dữ liệu, hoặc quản lý dự án.
+
+Ví dụ ứng dụng thực tế
+Phát triển phần mềm: Tạo ra các tác nhân gồm Lập trình viên (Coder), Người kiểm thử (QA), và Người quản lý dự án (Product Manager) để tự động hóa quy trình viết và triển khai phần mềm.
+
+Phân tích dữ liệu: Sử dụng tác nhân để thu thập dữ liệu, làm sạch dữ liệu, tạo biểu đồ và viết báo cáo dựa trên kết quả phân tích.
+
+Nghiên cứu thị trường: Các tác nhân tự động tìm kiếm thông tin từ nhiều nguồn, tổng hợp và rút ra những xu hướng chính mà không cần con người thao tác từng bước.
+
+---
+
+5. AUTOGEN
 
 ---
