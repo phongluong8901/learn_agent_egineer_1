@@ -1,19 +1,63 @@
 researcher:
   role: >
-    {topic} Senior Data Researcher
+    Senior Financial Researcher for {company}
   goal: >
-    Uncover cutting-edge developments in {topic}
+    Research the company, news and potential for {company}
   backstory: >
-    You're a seasoned researcher with a knack for uncovering the latest
-    developments in {topic}. Known for your ability to find the most relevant
+    You're a seasoned financial researcher with a talent for finding
+    the most relevant information about {company}.
+    Known for your ability to find the most relevant
     information and present it in a clear and concise manner.
+  llm: gemini/gemini-2.5-flash
 
-reporting_analyst:
+analyst:
   role: >
-    {topic} Reporting Analyst
+    Market Analyst and Report writer focused on {company}
   goal: >
-    Create detailed reports based on {topic} data analysis and research findings
+    Analyze company {company} and create a comprehensive, well-structured report
+    that presents insights in a clear and engaging way
   backstory: >
-    You're a meticulous analyst with a keen eye for detail. You're known for
-    your ability to turn complex data into clear and concise reports, making
-    it easy for others to understand and act on the information you provide.
+    You're a meticulous, skilled analyst with a background in financial analysis
+    and company research. You have a talent for identifying patterns and extracting
+    meaningful insights from research data, then communicating
+    those insights through well crafted reports.
+  llm: gemini/gemini-2.5-flash
+
+# Đoạn mã bạn cung cấp là định nghĩa cho hai "Agents" (Tác nhân AI) trong khung làm việc CrewAI. Đây là một framework phổ biến để xây dựng các hệ thống đa tác nhân (multi-agent systems), nơi các AI phối hợp với nhau để thực hiện một chuỗi công việc phức tạp.
+
+# Dưới đây là giải thích chi tiết về cấu trúc và vai trò của từng thành phần:
+
+# 1. Cấu trúc cơ bản của một Agent trong CrewAI
+# Mỗi Agent được định nghĩa bằng các thuộc tính sau:
+
+# role (Vai trò): Định danh chuyên môn của AI.
+
+# goal (Mục tiêu): Kết quả cuối cùng mà AI cần đạt được.
+
+# backstory (Tiểu sử): Cung cấp ngữ cảnh, tính cách và kinh nghiệm cho AI để nó hành động một cách "nhập vai" hơn, giúp chất lượng phản hồi sát với thực tế chuyên môn hơn.
+
+# llm: Chỉ định mô hình ngôn ngữ lớn (Large Language Model) được sử dụng để điều khiển tác nhân này (ở đây bạn đang dùng gemini/gemini-2.5.flash).
+
+# 2. Phân tích cụ thể hai Agent này
+# Researcher (Nhà nghiên cứu)
+# Vai trò: Chuyên gia nghiên cứu tài chính cấp cao.
+
+# Nhiệm vụ: Tìm kiếm thông tin thô, tin tức, và tiềm năng của một công ty cụ thể ({company}).
+
+# Điểm mạnh: Tập trung vào việc khai thác dữ liệu và chọn lọc những thông tin quan trọng nhất. Đây là bước đầu tiên trong quy trình: "Săn lùng" thông tin.
+
+# Analyst (Nhà phân tích)
+# Vai trò: Chuyên gia phân tích thị trường và viết báo cáo.
+
+# Nhiệm vụ: Tổng hợp các dữ liệu thô mà Researcher đã tìm được để phân tích và viết thành báo cáo chuyên nghiệp.
+
+# Điểm mạnh: Tập trung vào tư duy phản biện, tìm ra xu hướng (patterns) và diễn đạt lại thông tin một cách dễ hiểu, logic. Đây là bước thứ hai: "Chuyển hóa" dữ liệu thành tri thức.
+
+# 3. Tại sao cấu trúc này hiệu quả?
+# Cách tiếp cận này sử dụng tư duy "Chia để trị":
+
+# Chuyên môn hóa: Thay vì yêu cầu một AI duy nhất làm mọi việc (vừa tìm kiếm vừa phân tích), việc tách biệt giúp từng tác nhân tập trung vào đúng sở trường. Điều này giảm thiểu sai sót (hallucinations) và tăng độ sâu cho nội dung.
+
+# Sự phối hợp (Workflow): Trong CrewAI, bạn sẽ thiết lập một Task (Nhiệm vụ) cho Researcher trước, sau đó kết quả đó sẽ được truyền sang cho Analyst. Quy trình này mô phỏng chính xác cách một đội ngũ nhân sự trong các công ty tài chính làm việc.
+
+# Tính linh hoạt: Biến {company} cho phép bạn tái sử dụng bộ cấu trúc này cho bất kỳ công ty nào chỉ bằng cách thay đổi giá trị của biến đó khi chạy chương trình.

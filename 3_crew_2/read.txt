@@ -1,3 +1,6 @@
+#
+https://app.crewai.com/crewai_plus/ephemeral_trace_batches
+
 
 #--- install
 pip install crewai
@@ -11,15 +14,34 @@ crewai create crew debate
 
 crewai create crew financial_researcher
 
+crewai create crew stock_picker
+
+crewai create crew coder
+
+crewai create crew engineering_team
+
 --
 mkdir other
 
 #--- run
+--
 cd debate
 crewai run
+
+--
+cd financial_researcher
+crewai run
+
+--
+cd stock_picker
 
 
 #--- sua file puproject.toml
 dependencies = [
     "crewai[tools]>=0.1.0"
 ]
+ 
+
+ #--- ket noi crew de lay logg traceing
+ crewai login
+ crewai run

@@ -1,0 +1,35 @@
+coding_task:
+  description: >
+    Write python code to achieve this: {assignment}
+  expected_output: >
+    A text file that includes the code itself, along with the output of the code.
+  agent: coder
+  output_file: output/code_and_output.txt
+
+# Đây là đoạn mã cấu hình cho một Task (Nhiệm vụ) trong CrewAI. Nếu agents.yaml xác định "ai là người làm", thì tệp YAML này (thường là tasks.yaml) xác định "việc gì cần làm".
+
+# Dưới đây là ý nghĩa chi tiết từng thành phần:
+
+# Phân tích chi tiết
+# coding_task: Đây là ID (định danh) của nhiệm vụ này. Trong file Python chính, bạn sẽ gọi ID này để gán nhiệm vụ cho một Agent cụ thể.
+
+# description: Mô tả công việc cần thực hiện. Chú ý biến {assignment} ở đây: đây là một "placeholder" (chỗ chứa biến). Khi bạn chạy code, bạn sẽ truyền nội dung bài tập thực tế vào đây (ví dụ: "Viết script crawl website").
+
+# expected_output: Định nghĩa kết quả mong đợi. Điều này cực kỳ quan trọng vì nó định hướng cho Agent biết nó cần trình bày kết quả như thế nào (trong trường hợp này là file văn bản chứa cả mã nguồn và kết quả chạy code).
+
+# agent: Chỉ định "ai" sẽ thực hiện nhiệm vụ này. Trong trường hợp này, nó được gán cho coder (đã được bạn định nghĩa trong agents.yaml trước đó).
+
+# output_file: Một tính năng rất mạnh của CrewAI. Thay vì chỉ hiển thị kết quả lên màn hình, nó tự động lưu toàn bộ kết quả vào một tệp cụ thể (đường dẫn output/code_and_output.txt).
+
+# Quy trình hoạt động của CrewAI khi chạy Task này
+# Nhận lệnh: Hệ thống đọc coding_task từ file YAML.
+
+# Gán việc: Nó tìm kiếm Agent có tên là coder.
+
+# Thực thi:
+
+# Agent coder nhận mô tả {assignment}.
+
+# Dựa vào backstory trong file agents.yaml, nó sẽ lập kế hoạch, viết code và chạy code.
+
+# Xuất dữ liệu: Thay vì chỉ in ra console, nó sẽ tự động tạo thư mục output (nếu chưa có) và ghi kết quả vào tệp code_and_output.txt.

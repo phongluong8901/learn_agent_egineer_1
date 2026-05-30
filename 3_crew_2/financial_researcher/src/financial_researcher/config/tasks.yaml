@@ -1,17 +1,81 @@
+# src/research_crew/config/tasks.yaml
 research_task:
   description: >
-    Conduct a thorough research about {topic}
-    Make sure you find any interesting and relevant information given
-    the current year is {current_year}.
+    Conduct thorough research on company {company}. Focus on:
+    1. Current company status and health
+    2. Historical company performance
+    3. Major challenges and opportunities
+    4. Recent news and events
+    5. Future outlook and potential developments
+
+    Make sure to organize your findings in a structured format with clear sections.
   expected_output: >
-    A list with 10 bullet points of the most relevant information about {topic}
+    A comprehensive research document with well-organized sections covering
+    all the requested aspects of {company}. Include specific facts, figures,
+    and examples where relevant.
   agent: researcher
 
-reporting_task:
+analysis_task:
   description: >
-    Review the context you got and expand each topic into a full section for a report.
-    Make sure the report is detailed and contains any and all relevant information.
+    Analyze the research findings and create a comprehensive report on {company}.
+    Your report should:
+    1. Begin with an executive summary
+    2. Include all key information from the research
+    3. Provide insightful analysis of trends and patterns
+    4. Offer a market outlook for company, noting that this should not be used for trading decisions
+    5. Be formatted in a professional, easy-to-read style with clear headings
   expected_output: >
-    A fully fledged report with the main topics, each with a full section of information.
-    Formatted as markdown without '```'
-  agent: reporting_analyst
+    A polished, professional report on {company} that presents the research
+    findings with added analysis and insights. The report should be well-structured
+    with an executive summary, main sections, and conclusion.
+  agent: analyst
+  context:
+    - research_task
+  output_file: output/report.md
+
+# Đoạn mã bạn vừa cung cấp là phần định nghĩa các Nhiệm vụ (Tasks) cho các Agent mà chúng ta đã thảo luận ở trên. Trong CrewAI, Tasks là những "việc cần làm" để đạt được mục tiêu chung.
+
+# Dưới đây là giải thích về cách các thành phần này hoạt động trong hệ thống của bạn:
+
+# 1. Phân tích các thành phần trong Task
+# Mỗi nhiệm vụ được định nghĩa với các thuộc tính then chốt:
+
+# description: Mô tả chi tiết những việc AI cần thực hiện. Nó cung cấp "bản hướng dẫn" (prompt) để AI biết chính xác cần tìm gì hoặc phân tích gì.
+
+# expected_output: Xác định định dạng và tiêu chuẩn của kết quả đầu ra. Điều này giúp hệ thống biết khi nào nhiệm vụ đã "hoàn thành tốt".
+
+# agent: Chỉ định "ai" sẽ thực hiện nhiệm vụ này (gắn với researcher hoặc analyst ở phần trước).
+
+# context: Đây là phần quan trọng nhất trong việc tạo ra luồng công việc (workflow).
+
+# Trong analysis_task, bạn đã để context: - research_task. Điều này có nghĩa là Analyst không thể bắt đầu làm việc nếu Researcher chưa hoàn thành. Nó chuyển kết quả từ Researcher sang cho Analyst xử lý.
+
+# output_file: Tự động lưu kết quả cuối cùng vào một file có định dạng .md (Markdown).
+
+# 2. Sự kết hợp giữa Agent và Task
+# Sự kết hợp này tạo ra một "dây chuyền sản xuất" trí tuệ:
+
+# Giai đoạn Thu thập (Research Task):
+
+# Người thực hiện: Researcher.
+
+# Nhiệm vụ: Tìm kiếm thông tin thô (Sức khỏe công ty, lịch sử, tin tức).
+
+# Kết quả: Một bản tài liệu dữ liệu thô nhưng có cấu trúc.
+
+# Giai đoạn Xử lý (Analysis Task):
+
+# Người thực hiện: Analyst.
+
+# Đầu vào: Nhận toàn bộ tài liệu từ research_task.
+
+# Nhiệm vụ: Đọc, tổng hợp, tìm ra xu hướng (insight) và viết báo cáo chuyên nghiệp.
+
+# Kết quả: Một bản báo cáo hoàn thiện được xuất ra file report.md.
+
+# 3. Tại sao cấu trúc này lại mạnh mẽ?
+# Tính kế thừa (Context Dependency): Bằng cách đặt research_task vào context của analysis_task, bạn đảm bảo tính nhất quán. Nhà phân tích không cần phải tự tìm kiếm lại thông tin mà chỉ tập trung vào việc "thổi hồn" và "đưa ra nhận định" từ dữ liệu có sẵn.
+
+# Tự động hóa hoàn toàn: Bạn chỉ cần truyền vào tên công ty {company}, hệ thống sẽ tự động thực hiện từ khâu tìm kiếm cho đến khi tạo xong file báo cáo hoàn chỉnh.
+
+# Tính chuyên nghiệp: Việc yêu cầu Executive Summary (Tóm tắt điều hành) và các tiêu đề rõ ràng giúp báo cáo cuối cùng trông giống hệt một bản phân tích tài chính thực tế tại các công ty chứng khoán hoặc quỹ đầu tư.

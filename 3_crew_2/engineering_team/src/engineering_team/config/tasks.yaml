@@ -1,0 +1,85 @@
+design_task:
+  description: >
+    Take the high level requirements described here and prepare a detailed design for the engineer;
+    everything should be in 1 python module, but outline the classes and methods in the module.
+    Here are the requirements: {requirements}
+    IMPORTANT: Only output the design in markdown format, laying out in detail the classes and functions in the module, describing the functionality.
+  expected_output: >
+    A detailed design for the engineer, identifying the classes and functions in the module.
+  agent: engineering_lead
+  output_file: output/{module_name}_design.md
+
+code_task:
+  description: >
+    Write a python module that implements the design described by the engineering lead, in order to achieve the requirements.
+    Here are the requirements: {requirements}
+  expected_output: >
+    A python module that implements the design and achieves the requirements.
+    IMPORTANT: Output ONLY the raw Python code without any markdown formatting, code block delimiters, or backticks.
+    The output should be valid Python code that can be directly saved to a file and executed.
+  agent: backend_engineer
+  context:
+    - design_task
+  output_file: output/{module_name}
+
+frontend_task:
+  description: >
+    Write a gradio UI in a module app.py that demonstrates the given backend class in {module_name}.
+    Assume there is only 1 user, and keep the UI very simple indeed - just a prototype or demo.
+    Here are the requirements: {requirements}
+  expected_output: >
+    A gradio UI in module app.py that demonstrates the given backend class.
+    The file should be ready so that it can be run as-is, in the same directory as the backend module, and it should import the backend class from {module_name}.
+    IMPORTANT: Output ONLY the raw Python code without any markdown formatting, code block delimiters, or backticks.
+    The output should be valid Python code that can be directly saved to a file and executed.
+  agent: frontend_engineer
+  context:
+    - code_task
+  output_file: output/app.py
+
+test_task:
+  description: >
+    Write unit tests for the given backend module {module_name} and create a test_{module_name} in the same directory as the backend module.
+  expected_output: >
+    A test_{module_name} module that tests the given backend module.
+    IMPORTANT: Output ONLY the raw Python code without any markdown formatting, code block delimiters, or backticks.
+    The output should be valid Python code that can be directly saved to a file and executed.
+  agent: test_engineer
+  context:
+    - code_task
+  output_file: output/test_{module_name}
+
+# Trong CrewAI, sau khi đã định nghĩa các Agents (nhân viên), bước tiếp theo là định nghĩa các Tasks (nhiệm vụ). Nếu các Agent là "ai sẽ làm", thì các Task chính là "cần làm gì" và "làm như thế nào".
+
+# Đoạn mã bạn cung cấp tập trung vào việc thực thi quy trình (Process Execution), nơi mỗi Task được cấu hình chặt chẽ để tạo ra một kết quả đầu ra cụ thể, phục vụ cho cả con người (đọc tài liệu thiết kế) lẫn máy tính (tự động tạo file code).
+
+# Phân tích logic của các Task
+# Cấu trúc này thể hiện một quy trình phát triển phần mềm theo mô hình Pipeline (đường ống):
+
+# Tính liên kết (Context): * Các task code_task, frontend_task, và test_task đều có phần context. Đây là tính năng then chốt của CrewAI, cho phép tác nhân phía sau "đọc" được kết quả đầu ra của tác nhân phía trước.
+
+# Ví dụ: backend_engineer không làm việc độc lập; nó đọc bản thiết kế (design_task) để viết code chính xác.
+
+# Định dạng đầu ra (Expected Output & Constraints):
+
+# Các lệnh "IMPORTANT: Output ONLY the raw Python code..." cực kỳ quan trọng. Khi làm việc với AI, nếu không chỉ định rõ, nó thường chèn thêm các ký tự định dạng (markdown như python ... ).
+
+# Bằng cách ép buộc đầu ra là "raw code", bạn có thể dùng các tập lệnh tự động để ghi trực tiếp kết quả vào file .py mà không cần xử lý thủ công.
+
+# Quản lý tệp tin (Output File):
+
+# Việc sử dụng output_file giúp hệ thống tự động hóa hoàn toàn việc tạo file trong thư mục output/. Bạn không cần copy-paste; CrewAI sẽ tự tạo file vật lý với tên được chỉ định (như app.py, test_...).
+
+# Quy trình dòng chảy thông tin (Workflow)
+# Giai đoạn 1 (Thiết kế): engineering_lead tạo ra file .md chứa kiến trúc hệ thống.
+
+# Giai đoạn 2 (Thực thi): backend_engineer dựa vào file .md đó để tạo file code .py.
+
+# Giai đoạn 3 (Mở rộng): * frontend_engineer đọc file code vừa tạo để viết UI (Gradio).
+
+# test_engineer đọc file code đó để viết các bài test kiểm thử.
+
+# Điểm nhấn kỹ thuật
+# Modularity (Tính mô-đun): Mọi thứ đều được chia thành các tệp tin riêng biệt (Backend, App, Test). Điều này mô phỏng sát thực tế cách một kỹ sư phần mềm làm việc trong môi trường chuyên nghiệp.
+
+# Automation-First: Cấu hình này biến AI từ một "trợ lý trả lời câu hỏi" thành một "công cụ kỹ thuật tự động". Nó không chỉ viết văn bản, nó tạo ra một dự án phần mềm hoàn chỉnh (thư mục output).

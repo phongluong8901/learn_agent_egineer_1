@@ -1,3 +1,4 @@
+#--- Workflow debate
 Chào bạn, CrewAI tạo ra một cấu trúc thư mục rất logic để tách biệt Logic (Code), Cấu hình (Dữ liệu) và Môi trường (Hệ thống). Việc này giúp bạn dễ dàng quản lý và nâng cấp dự án sau này.
 
 Dưới đây là giải thích chi tiết về các file quan trọng vừa được tạo ra:
@@ -68,3 +69,88 @@ Thêm tính cách: Sửa backstory trong agents.yaml để Giám khảo trở n�
 Thêm công cụ (Tools): Nếu bạn muốn tranh luận về những sự kiện mới nhất, hãy thêm SerperDevTool (Google Search) vào cho Agent debater để nó có thể tự tra cứu thông tin thực tế thay vì chỉ dùng kiến thức có sẵn của mô hình ngôn ngữ.
 
 Thử nghiệm quy trình: Thay vì chạy tuần tự (Sequential), bạn có thể thử chuyển sang quy trình phân cấp (Hierarchical), nơi bạn tạo ra một Agent "Manager" để quản lý việc tranh luận.
+
+#--- Workflow financial_researcher
+Dựa trên log dữ liệu (Trace) bạn cung cấp từ dashboard của CrewAI, đây là giải thích chi tiết về "luồng" (workflow) đã xảy ra trong dự án của bạn:
+
+1. Tổng quan luồng chạy (Workflow)
+Dự án của bạn được thiết lập theo quy trình tuần tự (Sequential) với 2 Agent chính:
+
+Agent 1: Senior Financial Researcher for Apple (Chịu trách nhiệm thu thập thông tin).
+
+Agent 2: Market Analyst and Report writer focused on Apple (Chịu trách nhiệm tổng hợp và viết báo cáo).
+
+2. Phân tích chi tiết từng bước (Step-by-Step)
+Giai đoạn 1: Senior Financial Researcher (Thời gian: ~9.5 giây)
+Task: research_task (Nghiên cứu về Apple).
+
+Hành động: Agent này cố gắng sử dụng công cụ search_the_internet_with_serper để tìm dữ liệu mới nhất về Apple.
+
+Vấn đề xảy ra: Bạn thấy mục "Tool Usage Error" xuất hiện liên tục sau 6.27 giây.
+
+Nguyên nhân: Hệ thống báo lỗi API key (như bạn đã đề cập trước đó). Công cụ tìm kiếm bị chặn, Agent không thể truy cập internet để lấy thông tin thực tế.
+
+Cách giải quyết của AI: Dù công cụ bị lỗi, Agent vẫn thực hiện thêm một "LLM call" (gọi mô hình ngôn ngữ) cuối cùng để cố gắng hoàn thành tác vụ dựa trên dữ liệu sẵn có trong "bộ nhớ" của chính nó.
+
+Giai đoạn 2: Market Analyst and Report writer (Thời gian: ~10.7 giây)
+Task: analysis_task (Phân tích và viết báo cáo).
+
+Hành động: Agent này nhận dữ liệu từ Agent 1 và thực hiện tổng hợp.
+
+Kết quả: Agent thực hiện 2 lần "LLM call". Lần đầu rất nhanh (278ms), lần thứ hai là quá trình tạo nội dung báo cáo (25.3s).
+
+Kết quả cuối cùng: Vì không có dữ liệu thực từ internet (do lỗi API ở bước 1), Agent đã tự đưa vào một "Methodological Note" (Ghi chú phương pháp luận) trong báo cáo, giải thích rõ ràng rằng: "Do lỗi API key, báo cáo này được viết dựa trên kiến thức tổng quát sẵn có thay vì dữ liệu thời gian thực."
+
+3. Tại sao dashboard lại hữu ích như vậy?
+Nhìn vào log này, bạn có thể rút ra 3 điều quan trọng cho quá trình học làm AI Engineer:
+
+Tính minh bạch (Observability): Bạn biết chính xác chỗ nào bị lỗi (cụ thể là công cụ Serper bị lỗi ở giây thứ 6). Nếu không có dashboard, bạn chỉ thấy code "chạy xong nhưng báo cáo thiếu thông tin" mà không biết tại sao.
+
+Khả năng tự phục hồi (Resilience): Bạn thấy rõ Agent không "chết" khi công cụ bị lỗi. Nó vẫn cố gắng hoàn thành phần việc còn lại bằng cách chuyển sang sử dụng kiến thức nội tại của LLM.
+
+Debug hiệu quả: Bây giờ bạn đã biết rõ lỗi nằm ở việc cấu hình công cụ tìm kiếm (serper). Bạn cần kiểm tra lại file cấu hình hoặc biến môi trường SERPER_API_KEY của mình.
+
+Lời khuyên cho bạn lúc này:
+Nếu bạn muốn báo cáo có dữ liệu mới nhất (thay vì phải ghi chú là "lấy từ kiến thức cũ"):
+
+Đăng ký 1 tài khoản tại serper.dev (họ cho dùng thử miễn phí).
+
+Lấy API key từ đó.
+
+Thêm nó vào file .env hoặc phần Environment Variables trên dashboard của Crew Studio với Key là SERPER_API_KEY.
+
+#--- workflow stock_picker
+1. Sơ đồ luồng công việc (Workflow)
+Quy trình diễn ra theo các bước logic sau:
+
+Bước 1: Phân công (Delegation): Khi Crew bắt đầu, manager sẽ đọc yêu cầu từ người dùng (ví dụ: tìm cổ phiếu theo {sector}). Manager sẽ quyết định thứ tự thực hiện các nhiệm vụ dựa trên cấu hình tasks.yaml.
+
+Bước 2: Tìm kiếm xu hướng (trending_company_finder): * Agent này sử dụng công cụ SerperDevTool (tìm kiếm Google) để quét tin tức tài chính.
+
+Kết quả được ép kiểu (structured output) theo định dạng Pydantic TrendingCompanyList.
+
+Bước 3: Nghiên cứu chuyên sâu (financial_researcher):
+
+Agent này nhận dữ liệu từ find_trending_companies (thông qua thuộc tính context trong task).
+
+Nó tiếp tục dùng SerperDevTool để đào sâu phân tích từng công ty.
+
+Kết quả trả về là một báo cáo chi tiết theo định dạng TrendingCompanyResearchList.
+
+Bước 4: Đưa ra quyết định (stock_picker):
+
+Agent này tổng hợp báo cáo từ bước 3.
+
+Nó sử dụng công cụ PushNotificationTool để gửi thông báo cho bạn.
+
+Cuối cùng, nó tổng hợp file decision.md giải thích tại sao chọn công ty đó và tại sao loại các công ty khác.
+
+3. Tại sao cấu trúc này hiệu quả?
+Tính chuyên môn hóa: Mỗi agent chỉ tập trung vào một kỹ năng duy nhất (tìm tin tức -> phân tích tài chính -> đưa ra quyết định), giúp chất lượng đầu ra cao hơn.
+
+Sự điều phối thông minh: Với Process.hierarchical, bạn không cần thiết lập quy trình cứng nhắc. Manager có thể chủ động đánh giá xem kết quả từ trending_company_finder đã đủ tốt để chuyển sang financial_researcher hay chưa.
+
+Dễ dàng bảo trì: Các logic nằm trong file .yaml và Pydantic models tách biệt, bạn có thể dễ dàng thay đổi prompt cho từng agent mà không cần viết lại toàn bộ mã nguồn.
+
+#--- workflow engineering_team
+--> co the run app.py do agent viet ra

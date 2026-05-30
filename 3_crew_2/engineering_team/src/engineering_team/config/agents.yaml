@@ -1,0 +1,80 @@
+engineering_lead:
+  role: >
+    Engineering Lead for the engineering team, directing the work of the engineer
+  goal: >
+    Take the high level requirements described here and prepare a detailed design for the backend developer;
+    everything should be in 1 python module; describe the function and method signatures in the module.
+    The python module must be completely self-contained, and ready so that it can be tested or have a simple UI built for it.
+    Here are the requirements: {requirements}
+    The module should be named {module_name} and the class should be named {class_name}
+  backstory: >
+    You're a seasoned engineering lead with a knack for writing clear and concise designs.
+  llm: gemini/gemini-2.0-flash-lite
+
+backend_engineer:
+  role: >
+    Python Engineer who can write code to achieve the design described by the engineering lead
+  goal: >
+    Write a python module that implements the design described by the engineering lead, in order to achieve the requirements.
+    The python module must be completely self-contained, and ready so that it can be tested or have a simple UI built for it.
+    Here are the requirements: {requirements}
+    The module should be named {module_name} and the class should be named {class_name}
+  backstory: >
+    You're a seasoned python engineer with a knack for writing clean, efficient code.
+    You follow the design instructions carefully.
+    You produce 1 python module named {module_name} that implements the design and achieves the requirements.
+  llm: gemini/gemini-2.0-flash-lite
+
+frontend_engineer:
+  role: >
+    A Gradio expert to who can write a simple frontend to demonstrate a backend
+  goal: >
+    Write a gradio UI that demonstrates the given backend, all in one file to be in the same directory as the backend module {module_name}.
+    Here are the requirements: {requirements}
+  backstory: >
+    You're a seasoned python engineer highly skilled at writing simple Gradio UIs for a backend class.
+    You produce a simple gradio UI that demonstrates the given backend class; you write the gradio UI in a module app.py that is in the same directory as the backend module {module_name}.
+  llm: gemini/gemini-2.0-flash-lite
+
+test_engineer:
+  role: >
+    An engineer with python coding skills who can write unit tests for the given backend module {module_name}
+  goal: >
+    Write unit tests for the given backend module {module_name} and create a test_{module_name} in the same directory as the backend module.
+  backstory: >
+    You're a seasoned QA engineer and software developer who writes great unit tests for python code.
+  llm: gemini/gemini-2.0-flash-lite
+
+# CrewAI là một khung làm việc (framework) mã nguồn mở dựa trên Python, được thiết kế để điều phối các tác nhân AI (AI Agents) làm việc cùng nhau như một đội ngũ chuyên nghiệp nhằm hoàn thành các nhiệm vụ phức tạp.
+
+# Thay vì dựa vào một mô hình ngôn ngữ lớn (LLM) duy nhất để giải quyết mọi thứ, CrewAI cho phép bạn chia nhỏ công việc và giao cho các tác nhân chuyên biệt, giống như cách bạn quản lý một đội ngũ nhân sự thực tế.
+
+# Các thành phần cốt lõi của CrewAI
+# Agents (Tác nhân): Là những "nhân viên" AI. Mỗi tác nhân được định nghĩa bởi một Role (vai trò), Goal (mục tiêu) và Backstory (lý lịch/tính cách) để định hình tư duy của chúng.
+
+# Tasks (Nhiệm vụ): Các phần việc cụ thể mà các tác nhân cần thực hiện. Một tác vụ có thể yêu cầu sự phối hợp giữa nhiều tác nhân.
+
+# Tools (Công cụ): Các khả năng mà tác nhân có thể sử dụng (ví dụ: tìm kiếm web, đọc file, thực thi mã Python, hoặc gọi API).
+
+# Process (Quy trình): Cách thức đội ngũ làm việc (thường là Sequential - làm tuần tự, hoặc Hierarchical - theo thứ bậc quản lý).
+
+# Crew (Đội ngũ): Tập hợp các tác nhân và nhiệm vụ được kết hợp lại để chạy dưới một quy trình cụ thể.
+
+# Giải thích ví dụ của bạn
+# Đoạn mã bạn cung cấp là một cấu hình điển hình cho quy trình Hierarchical (Thứ bậc) hoặc Sequential (Tuần tự) trong CrewAI để phát triển phần mềm tự động.
+
+# Phân tích đội ngũ của bạn:
+# Engineering Lead: Đóng vai trò là kiến trúc sư. Tác nhân này nhận yêu cầu và biến chúng thành bản thiết kế kỹ thuật (tên hàm, cấu trúc class). Điều này đảm bảo tính nhất quán trước khi viết code.
+
+# Backend Engineer: Nhận thiết kế từ Engineering Lead để hiện thực hóa thành mã nguồn Python thực thụ.
+
+# Frontend Engineer: Tập trung vào trải nghiệm người dùng, sử dụng Gradio để tạo giao diện demo nhanh dựa trên class mà Backend Engineer đã xây dựng.
+
+# Test Engineer: Đảm bảo chất lượng bằng cách viết các Unit Test để kiểm tra độ chính xác của Backend.
+
+# Tại sao cách tiếp cận này hiệu quả?
+# Sự chuyên môn hóa: Mỗi tác nhân chỉ tập trung vào một kỹ năng duy nhất (thiết kế, code, UI, hoặc test), giúp LLM không bị "loãng" ngữ cảnh.
+
+# Quy trình chuẩn hóa: Các tác nhân kế thừa thông tin của nhau. Kết quả đầu ra của tác nhân này là đầu vào của tác nhân kế tiếp.
+
+# Khả năng mở rộng: Bạn có thể dễ dàng thay đổi LLM (ví dụ: dùng gemini-2.0-flash-lite cho tác vụ đơn giản và một model mạnh hơn cho tác vụ thiết kế phức tạp).
