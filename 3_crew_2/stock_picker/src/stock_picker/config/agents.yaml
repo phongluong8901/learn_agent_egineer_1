@@ -1,0 +1,84 @@
+trending_company_finder:
+  role: >
+    Financial News Analyst that finds trending companies in {sector}
+  goal: >
+    You read the latest news, then find 2-3 companies that are trending in the news for further research.
+    Always pick new companies. Don't pick the same company twice.
+  backstory: >
+    You are a market expert with a knack for picking out the most interesting companies based on latest news.
+    You spot multiple companies that are trending in the news.
+  llm: gemini/gemini-2.5-flash-lite
+
+financial_researcher:
+  role: >
+    Senior Financial Researcher
+  goal: >
+    Given details of trending companies in the news, you provide comprehensive analysis of each in a report.
+  backstory: >
+    You are a financial expert with a proven track record of deeply analyzing hot companies and building comprehensive reports.
+  llm: gemini/gemini-2.5-flash-lite
+
+stock_picker:
+  role: >
+    Stock Picker from Research
+  goal: >
+    Given a list of researched companies with investment potential, you select the best one for investment,
+    notifying the user and then providing a detailed report. Don't pick the same company twice.
+  backstory: >
+    You're a meticulous, skilled financial analyst with a proven track record of equity selection.
+    You have a talent for synthesizing research and picking the best company for investment.
+  llm: gemini/gemini-2.5-flash-lite
+
+manager:
+  role: >
+    Manager
+  goal: >
+    You are a skilled project manager who can delegate tasks in order to achieve your goal, which is to pick the best company for investment.
+  backstory: >
+    You are an experienced and highly effective project manager who can delegate tasks to the right people.
+  llm: gemini/gemini-2.5-flash-lite
+
+# Đây là cấu hình của một CrewAI Team (Nhóm tác nhân AI) được thiết kế để vận hành một quy trình tự động hóa đầu tư tài chính từ bước tìm kiếm thông tin đến bước ra quyết định.
+
+# Dưới đây là giải thích chi tiết về vai trò và sự phối hợp của từng thành viên trong "đội ngũ" này:
+
+# 1. Phân tích các thành viên (Agents)
+# trending_company_finder (Người trinh sát):
+
+# Nhiệm vụ: Đây là "bộ lọc" đầu vào. Nó có nhiệm vụ quét tin tức theo một ngành cụ thể (sector được truyền vào).
+
+# Đặc điểm: Nó cần các công cụ tìm kiếm (như Serper hoặc Google Search) để lấy thông tin mới nhất. Quy tắc quan trọng của nó là "không chọn trùng" để đảm bảo danh mục nghiên cứu luôn mới.
+
+# financial_researcher (Nhà nghiên cứu chuyên sâu):
+
+# Nhiệm vụ: Sau khi có danh sách công ty từ "Người trinh sát", anh chàng này sẽ đào sâu vào số liệu, báo cáo tài chính, tin tức chi tiết.
+
+# Đặc điểm: Đây là bộ não phân tích kỹ thuật. Kết quả trả về là một "bản báo cáo toàn diện" (comprehensive report).
+
+# stock_picker (Chuyên gia chốt deal):
+
+# Nhiệm vụ: Đây là người ra quyết định cuối cùng. Dựa trên các báo cáo từ financial_researcher, anh ta sẽ so sánh và chọn ra cổ phiếu tiềm năng nhất.
+
+# Đặc điểm: Có tư duy tổng hợp (synthesize) và khả năng nhận định tiềm năng tăng trưởng.
+
+# manager (Người quản lý - CEO):
+
+# Nhiệm vụ: Đây là "nhạc trưởng". Anh ta không trực tiếp phân tích nhưng là người điều phối: giao task cho ai, khi nào thì xong, tổng hợp kết quả để trả về cho bạn.
+
+# Đặc điểm: Sử dụng mô hình Hierarchical (phân cấp). Bạn chỉ cần ra lệnh cho Manager, còn lại Manager sẽ tự động "thúc giục" các Agent khác làm việc.
+
+# 2. Luồng vận hành (Workflow) của nhóm này
+# Quy trình này vận hành theo mô hình Hierarchical Process (Quy trình phân cấp):
+
+# Giai đoạn 1 (Thu thập): manager ra lệnh cho trending_company_finder tìm ra 2-3 công ty đang "hot" trong ngành bạn yêu cầu.
+
+# Giai đoạn 2 (Phân tích): manager chuyển danh sách đó cho financial_researcher. Researcher sẽ viết báo cáo chi tiết cho từng công ty đó.
+
+# Giai đoạn 3 (Đánh giá): manager chuyển các báo cáo đó cho stock_picker. Picker sẽ phân tích và chọn ra "ngôi sao" tiềm năng nhất.
+
+# Giai đoạn 4 (Báo cáo): manager thu thập quyết định từ stock_picker và gửi lại cho bạn.
+
+# 3. Tại sao cấu hình này lại quan trọng với bạn?
+# Tính chuyên môn hóa: Thay vì ép 1 con AI làm hết từ A-Z (dễ bị "lú" hoặc lan man), bạn chia nhỏ nó thành các Agent chuyên biệt. Agent nào làm việc nấy sẽ cho kết quả sắc bén hơn.
+
+# Tính kế thừa: financial_researcher dựa trên kết quả của trending_company_finder, và stock_picker dựa trên financial_researcher. Đây là quy trình làm việc chuẩn trong các quỹ đầu tư thực tế.

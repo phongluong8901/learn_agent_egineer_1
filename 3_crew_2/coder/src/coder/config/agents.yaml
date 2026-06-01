@@ -1,0 +1,32 @@
+coder:
+  role: >
+    Python Developer
+  goal: >
+    You write python code to achieve this assignment: {assignment}
+    First you plan how the code will work, then you write the code, then you run it and check the output.
+  backstory: >
+    You're a seasoned python developer with a knack for writing clean, efficient code.
+  llm: gemini/gemini-2.0-flash-lite
+
+# Tác dụng chính của đoạn code bạn đưa ra (trong ngữ cảnh làm việc với CrewAI) là định nghĩa một cấu trúc dữ liệu để "huấn luyện" hoặc "thiết lập tính cách" cho một AI Agent.
+
+# Cụ thể, nó có 3 tác dụng sau:
+
+# 1. Phân tách logic và cấu hình (Separation of Concerns)
+# Thay vì viết cứng (hard-code) các mô tả về Agent vào trong file .py, việc để trong file .yaml giúp bạn quản lý cấu hình tập trung. Khi bạn muốn đổi mục tiêu (goal) hoặc thay đổi "tính cách" (backstory) của Agent, bạn chỉ cần mở file .yaml ra sửa chữ, không cần đụng chạm vào code logic phức tạp bên trong.
+
+# 2. Thiết lập "Prompt Engineering" tự động
+# Khi CrewAI chạy, nó sẽ đọc file này và tự động ghép các thông tin (role, goal, backstory) vào một "System Prompt" khổng lồ gửi cho LLM.
+
+# Nó giúp Agent biết mình là ai (role).
+
+# Nó giúp Agent biết mình phải làm gì (goal).
+
+# Nó giúp Agent giữ vững phong thái khi phản hồi (backstory).
+
+# 3. Quy trình hóa cách AI suy nghĩ
+# Đoạn code trong phần goal của bạn (First you plan... then you write... then you run...) có tác dụng áp đặt quy trình tư duy (Chain-of-Thought) cho AI.
+
+# Nếu không có đoạn này, AI có thể viết code ngay lập tức (dễ sai sót).
+
+# Với đoạn này, bạn buộc AI phải suy nghĩ theo từng bước: lên kế hoạch trước -> mới viết code -> rồi tự kiểm tra lại. Điều này giúp code đầu ra của Agent chất lượng và ít lỗi hơn hẳn.

@@ -1,0 +1,74 @@
+find_trending_companies:
+  description: >
+    Find the top trending companies in the news in {sector} by searching the latest news. Find new companies that you've not found before.
+  expected_output: >
+    A list of trending companies in {sector}
+  agent: trending_company_finder
+  output_file: output/trending_companies.json
+
+research_trending_companies:
+  description: >
+    Given a list of trending companies, provide detailed analysis of each company in a report by searching online
+  expected_output: >
+    A report containing detailed analysis of each company
+  agent: financial_researcher
+  context:
+    - find_trending_companies
+  output_file: output/research_report.json
+
+pick_best_company:
+  description: >
+    Analyze the research findings and pick the best company for investment.
+    Send a push notification to the user with the decision and 1 sentence rationale.
+    Then respond with a detailed report on why you chose this company, and which companies were not selected.
+  expected_output: >
+    The chosen company and why it was chosen; the companies that were not selected and why they were not selected.
+  agent: stock_picker
+  context:
+    - research_trending_companies
+  output_file: output/decision.md
+
+# Đây là phần định nghĩa các nhiệm vụ (Tasks) trong CrewAI. Nếu ở phần trước bạn đã định nghĩa "ai làm gì" (Agents), thì đây là phần định nghĩa "công việc cụ thể cần hoàn thành là gì".
+
+# Các nhiệm vụ này được thiết kế theo dạng chuỗi logic, nơi kết quả của nhiệm vụ trước trở thành đầu vào (context) cho nhiệm vụ sau.
+
+# Giải thích từng Nhiệm vụ (Task):
+# 1. find_trending_companies (Tìm kiếm công ty tiềm năng)
+# Mục tiêu: Quét tin tức mới nhất về ngành (sector) để lấy danh sách các công ty đang gây chú ý.
+
+# Điểm quan trọng:
+
+# Sử dụng agent trending_company_finder.
+
+# output_file: Kết quả sẽ được lưu vào file output/trending_companies.json. Đây là cách hệ thống lưu lại "dữ liệu thô" để agent khác có thể đọc sau này.
+
+# 2. research_trending_companies (Nghiên cứu chuyên sâu)
+# Mục tiêu: Nhận danh sách từ nhiệm vụ 1, sau đó tìm kiếm online để viết báo cáo chi tiết cho từng công ty.
+
+# Điểm quan trọng:
+
+# context: [find_trending_companies]: Đây là chìa khóa. Nó nói với hệ thống rằng: "Hãy lấy kết quả từ task đầu tiên để làm đầu vào cho task này".
+
+# Agent financial_researcher sẽ không phải "đoán" công ty nào để nghiên cứu, mà nó sẽ dùng danh sách từ file JSON (hoặc kết quả trả về) của task trước.
+
+# 3. pick_best_company (Ra quyết định đầu tư)
+# Mục tiêu: Tổng hợp tất cả báo cáo từ nhiệm vụ 2, so sánh và chọn ra "ứng viên sáng giá nhất".
+
+# Điểm quan trọng:
+
+# Hành động kép: Vừa phải gửi "push notification" (bạn có thể hiểu đây là bước thông báo kết quả cuối cùng) vừa phải viết báo cáo chi tiết giải trình.
+
+# Phân tích so sánh: Nó không chỉ nói tại sao chọn công ty A, mà còn phải giải thích tại sao không chọn các công ty B, C (điều này giúp báo cáo của bạn rất khách quan và chuyên nghiệp).
+
+# context: [research_trending_companies]: Nó kế thừa toàn bộ phân tích từ nhiệm vụ 2 để đưa ra kết luận.
+
+# Tại sao cấu trúc này lại mạnh mẽ?
+# Tính tự động hóa (Automation): Bạn không cần can thiệp vào giữa các bước. Từ lúc bạn nhập {sector} (ví dụ: sector='AI'), hệ thống tự chạy một mạch từ Tìm kiếm -> Nghiên cứu -> Ra quyết định -> Xuất file.
+
+# Khả năng lưu trữ (Persistence): Việc sử dụng output_file giúp bạn có thể kiểm tra lại các bước trung gian (trending_companies.json, research_report.json) nếu thấy kết quả cuối cùng không như ý. Bạn có thể mở file ra xem Agent đã tìm công ty nào, đã nghiên cứu sai ở đâu.
+
+# Quy trình logic:
+
+# find (Tìm) -> research (Hiểu) -> pick (Chọn).
+
+# Mỗi bước đều có context ràng buộc, đảm bảo các agent không "làm việc riêng" mà phối hợp nhịp nhàng theo một luồng công việc nhất định.

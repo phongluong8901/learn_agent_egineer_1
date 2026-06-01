@@ -220,3 +220,63 @@ class Sidekick:
                 asyncio.run(self.browser.close())
                 if self.playwright:
                     asyncio.run(self.playwright.stop())
+
+
+# Đoạn code này sử dụng LangGraph để xây dựng một hệ thống Agent có khả năng tự kiểm tra (self-evaluation) và lặp lại công việc (iterative loop) cho đến khi đạt yêu cầu. Đây là một quy trình làm việc nâng cao, giúp AI không chỉ làm việc mà còn biết tự "soi" lại kết quả của chính mình.
+
+# 1. Cấu trúc dữ liệu (State)
+# State(TypedDict): Định nghĩa "bộ nhớ" truyền đi giữa các bước trong đồ thị.
+
+# messages: Lưu trữ danh sách các tin nhắn trao đổi.
+
+# success_criteria: Mục tiêu cần đạt được.
+
+# feedback_on_work: Lưu phản hồi từ bộ đánh giá (Evaluator) nếu lần làm trước chưa đạt.
+
+# success_criteria_met, user_input_needed: Các cờ logic để quyết định khi nào dừng lại.
+
+# 2. Thành phần chính (Sidekick class)
+# Đây là lớp quản lý toàn bộ vòng đời của Agent:
+
+# setup(): Khởi tạo các mô hình LLM.
+
+# worker_llm: Dùng để giải quyết nhiệm vụ.
+
+# evaluator_llm: Sử dụng tính năng with_structured_output để ép AI trả về dữ liệu chuẩn (đúng/sai, feedback) theo cấu trúc EvaluatorOutput.
+
+# worker(): Node thực hiện nhiệm vụ chính. Nó đọc success_criteria, chạy các công cụ (nếu cần), và đưa ra câu trả lời. Nếu trước đó bị đánh giá là "chưa đạt", nó sẽ đọc lại feedback_on_work để sửa lỗi.
+
+# evaluator(): Node quan trọng nhất. Nó đứng ngoài nhìn vào toàn bộ lịch sử hội thoại và kết quả của worker để chấm điểm dựa trên tiêu chí bạn đã đặt ra.
+
+# worker_router & route_based_on_evaluation: Đây là bộ điều phối (Router):
+
+# worker_router: Nếu AI cần dùng công cụ -> chuyển đến tools; nếu không -> chuyển đến evaluator.
+
+# route_based_on_evaluation: Nếu kết quả đạt yêu cầu hoặc cần người dùng can thiệp -> kết thúc (END); nếu không -> quay lại worker để sửa.
+
+# 3. Sơ đồ vận hành của LangGraph (build_graph)
+# Bạn có thể hình dung luồng đi như sau:
+
+# START -> Worker: AI bắt đầu làm việc.
+
+# Worker -> Tools: Nếu AI gọi công cụ.
+
+# Tools -> Worker: Sau khi dùng công cụ xong, AI tiếp tục xử lý.
+
+# Worker -> Evaluator: Sau khi AI đưa ra đáp án, gửi đến Evaluator chấm điểm.
+
+# Evaluator -> Worker (nếu chưa đạt) hoặc END (nếu đạt hoặc cần người dùng).
+
+# 4. Các phương thức hỗ trợ khác
+# format_conversation: Chuyển đổi lịch sử chat thành một đoạn văn bản dễ hiểu để gửi cho evaluator đọc.
+
+# run_superstep: Hàm thực thi toàn bộ chu trình xử lý cho một yêu cầu cụ thể.
+
+# cleanup: Đảm bảo đóng trình duyệt và giải phóng tài nguyên sau khi Agent làm việc xong, tránh lỗi treo bộ nhớ.
+
+# Tóm tắt tư duy của kiến trúc này:
+# Đoạn code này mô phỏng quy trình "Làm - Kiểm tra - Sửa" (Plan-Execute-Evaluate-Refine):
+
+# Thay vì chỉ yêu cầu AI làm một lần, bạn tạo ra một vòng lặp kín.
+
+# Điểm mạnh: Độ tin cậy cao hơn vì AI có một "giám khảo" (Evaluator) độc lập đánh giá công việc. Nếu AI làm sai, nó sẽ nhận được phản hồi cụ thể và tự sửa trong lần thử tiếp theo (sử dụng feedback_on_work).

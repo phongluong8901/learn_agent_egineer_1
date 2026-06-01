@@ -1,0 +1,54 @@
+#--- pushover
+1. Về chi phí của Pushover
+Pushover không miễn phí hoàn toàn, nhưng rất rẻ và chỉ cần trả một lần duy nhất:
+
+Dùng thử: Bạn được dùng thử miễn phí 30 ngày cho mỗi nền tảng (Android/iOS).
+
+Chi phí: Sau khi hết hạn dùng thử, nếu muốn tiếp tục sử dụng, bạn chỉ cần trả 5 USD (khoảng 125k VNĐ) trả một lần duy nhất cho mỗi nền tảng. Không có phí thuê bao hàng tháng.
+
+Giới hạn: Với tài khoản trả phí, bạn có thể gửi tới 10,000 tin nhắn mỗi tháng. Với một dự án cá nhân hay bot AI, con số này là quá dư thừa.
+
+2. Tác dụng của Push Notification trong dự án AI của bạn
+Trong ngữ cảnh dự án 3_crew_2 của bạn, việc tích hợp này mang lại 3 giá trị cực kỳ lớn:
+
+Thông báo thời gian thực (Real-time monitoring): Hệ thống của bạn chạy các tác vụ nặng (như tìm kiếm, nghiên cứu, tổng hợp báo cáo). Thay vì bạn phải ngồi chờ 5-10 phút trước màn hình máy tính để xem Agent đã xong chưa, điện thoại sẽ "ting ting" báo cho bạn ngay khi Agent tìm ra mã cổ phiếu tiềm năng.
+
+Điều khiển từ xa (Remote Control/Insights): Bạn có thể đang đi ngoài đường hoặc đang làm việc khác, nhưng vẫn nhận được các báo cáo quan trọng từ hệ thống robot hoặc phân tích tài chính ngay trên màn hình khóa điện thoại.
+
+Tránh "bỏ lỡ" sự kiện: Nếu hệ thống của bạn phát hiện một tín hiệu quan trọng (ví dụ: AGV dừng khẩn cấp hoặc một cổ phiếu có biến động mạnh), thông báo đẩy đảm bảo bạn nhận được tin ngay lập tức, thay vì phải kiểm tra log (file text) thủ công.
+
+--- link
+https://client.pushover.net/
+https://pushover.net/apps/build
+
+
+#--- serper
+https://serper.dev/
+
+--
+Serper (thường được gọi đầy đủ là Google Serper) là một dịch vụ API chuyên cung cấp kết quả tìm kiếm từ Google ở định dạng dữ liệu có cấu trúc (JSON), giúp các ứng dụng AI có thể "đọc" và hiểu kết quả tìm kiếm dễ dàng.
+
+Trong hệ sinh thái CrewAI, Serper được coi là "đôi mắt" của các AI Agent.
+
+1. Tại sao lại cần Serper?
+Bản thân các mô hình ngôn ngữ lớn (LLM) như GPT-4 hay Gemini có một nhược điểm là kiến thức bị giới hạn tại thời điểm được huấn luyện (cutoff date). Chúng không thể tự truy cập Internet theo thời gian thực để cập nhật tin tức mới nhất hoặc tìm dữ liệu đặc thù.
+
+Khi bạn giao cho một Agent nhiệm vụ "Tìm kiếm xu hướng công nghệ mới nhất", nó cần một công cụ để thực hiện việc đó. Serper đóng vai trò là "cầu nối":
+
+Agent gửi yêu cầu tìm kiếm (ví dụ: "giá cổ phiếu NVDA hôm nay").
+
+Serper thực hiện truy vấn tới Google Search.
+
+Serper trả về danh sách các trang web, tiêu đề và tóm tắt nội dung dưới dạng dữ liệu sạch mà AI có thể phân tích ngay lập tức.
+
+2. Tại sao bạn không thấy khai báo trong code?
+Có thể bạn thấy project của mình chạy được mà không thấy dòng import SerperDevTool hay việc cấu hình key trong file code chính, đó là vì:
+
+Được khai báo trong file .env: Hầu hết các dự án CrewAI chuyên nghiệp đều để SERPER_API_KEY trong file .env. Khi bạn chạy lệnh crewai run, khung làm việc sẽ tự động nạp các biến môi trường này.
+
+Khai báo ẩn trong cấu hình Agent/Tool: Có thể trong thư mục src/your_project/config/agents.yaml hoặc các file thiết lập khác, bạn đã cấu hình sẵn việc sử dụng tool này mà không nhận ra.
+
+Bạn đang dùng các Agent mặc định không cần search: Nếu agent của bạn chỉ thực hiện các tác vụ tính toán, suy luận hoặc xử lý văn bản có sẵn (không cần tra cứu web), thì tất nhiên bạn không cần khai báo Serper.
+
+Có thể bạn chưa thực sự dùng nó: Nếu project của bạn đang báo lỗi 429: Resource Exhausted khi chạy, điều này chứng tỏ Agent đang cố gắng gọi đến một công cụ tìm kiếm (thường là Serper) nhưng không thành công hoặc bị giới hạn, dù bạn có thể chưa cấu hình nó đúng cách hoặc đang dùng gói miễn phí đã hết hạn mức.
+

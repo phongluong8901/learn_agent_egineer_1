@@ -1,0 +1,87 @@
+#--- workfolow cua world.py
+Đây là một dự án hệ thống đa tác tử tự tiến hóa (Self-Evolving Multi-Agent System) được xây dựng dựa trên framework AutoGen Core và AutoGen AgentChat.
+
+Mục tiêu cốt lõi của dự án này là tạo ra một môi trường nơi các tác tử (agents) AI có thể tự sinh mã nguồn cho các tác tử mới, tự đăng ký chúng vào hệ thống thời gian thực (runtime), và hợp tác với nhau để thực hiện các nhiệm vụ sáng tạo (cụ thể ở đây là tạo ra các ý tưởng kinh doanh).
+
+Các thành phần chính của dự án:
+agent.py (Template): Đây là mẫu cơ bản cho tất cả các tác tử. Nó định nghĩa cấu trúc của một Agent thừa kế từ RoutedAgent, có khả năng nhận tin nhắn, xử lý logic bằng LLM (AssistantAgent), và có cơ chế ngẫu nhiên để gửi ý tưởng cho các tác tử khác cùng hệ thống để "trau chuốt" lại.
+
+creator.py (Tác tử "Kiến trúc sư"): Đây là thành phần thông minh nhất.
+
+Nó nhận một yêu cầu tạo tác tử mới.
+
+Nó sử dụng một LLM (GPT-4o-mini) để tự viết code Python cho tác tử mới dựa trên file template (agent.py).
+
+Nó tự động lưu file code đó, import module, và đăng ký tác tử mới vào hệ thống đang chạy (runtime.register) mà không cần khởi động lại toàn bộ chương trình.
+
+messages.py: Định nghĩa kiểu dữ liệu tin nhắn chung và cơ chế tìm kiếm/chọn ngẫu nhiên một tác tử khác trong hệ thống để thực hiện việc "bounce" (trao đổi/phản biện) ý tưởng.
+
+main.py (Orchestrator): Điều phối toàn bộ vòng đời của hệ thống:
+
+Khởi chạy GrpcWorkerAgentRuntimeHost.
+
+Khởi tạo Creator.
+
+Chạy một vòng lặp để yêu cầu Creator tạo ra hàng loạt tác tử (ở đây là 20 tác tử) và lưu kết quả các ý tưởng kinh doanh vào các file .md.
+
+Tóm tắt luồng hoạt động:
+Hệ thống khởi động, tạo ra Creator.
+
+Creator nhận lệnh tạo 20 tác tử khác nhau (mỗi tác tử có sở thích/lĩnh vực/tính cách riêng biệt do nó tự suy diễn từ prompt).
+
+Các tác tử mới khi được tạo ra sẽ tự động đi vào hoạt động (live).
+
+Các tác tử này sau đó tự thực hiện nhiệm vụ: đưa ra ý tưởng kinh doanh, và đôi khi gửi ý tưởng đó cho một "đồng nghiệp" khác trong hệ thống để cùng cải thiện ý tưởng đó (cơ chế cộng tác ngẫu nhiên).
+
+Ý nghĩa của dự án này:
+Đây là một ví dụ về Agentic Workflow tiên tiến, nơi AI không chỉ thực thi nhiệm vụ mà còn tự định nghĩa và mở rộng kiến trúc hệ thống của chính nó. Bạn đang tạo ra một "nhà máy sản xuất tác tử AI" tự động.
+
+
+#---
+Để hiểu rõ luồng hoạt động của hệ thống này, chúng ta hãy cùng theo dõi một kịch bản giả định: "Hệ thống tạo ra một chuyên gia AI về lĩnh vực Giáo dục trực tuyến."
+
+Dưới đây là sơ đồ luồng hoạt động:
+
+Luồng hoạt động chi tiết (Step-by-Step):
+1. Khởi động (The Factory Start)
+Main: Khởi chạy GrpcWorkerAgentRuntime và đăng ký Creator.
+
+Main gửi tin nhắn: "agent1.py" cho Creator.
+
+2. Kiến tạo (The Birth)
+Creator nhận tin nhắn, kích hoạt LLM (GPT-4o-mini).
+
+Creator tự viết code cho Agent (ví dụ: tạo class Agent với sở thích "Giáo dục", kỹ năng "tư duy phản biện").
+
+Creator thực hiện lệnh:
+
+Lưu code thành file agent1.py.
+
+Gọi importlib để nạp class Agent vào bộ nhớ.
+
+Gọi runtime.register để đưa agent1 vào hệ thống đang chạy.
+
+Lúc này: agent1 đã chính thức "sống" trong hệ thống.
+
+3. Tương tác (The Interaction)
+Creator gửi tin nhắn: "Give me an idea" đến agent1 (địa chỉ AgentId("agent1", "default")).
+
+agent1 nhận tin, kích hoạt AssistantAgent bên trong nó:
+
+Tư duy: "Tôi là chuyên gia giáo dục, tôi muốn disrupt việc học ngoại ngữ."
+
+Ý tưởng: "AI gia sư cá nhân hóa theo nhịp sinh học của học sinh."
+
+4. Phản biện (The Collaboration)
+agent1 tung xúc xắc (random.random() < 0.5). Giả sử kết quả là 0.3 (thỏa mãn điều kiện).
+
+agent1 gọi find_recipient(): Hệ thống tìm thấy agent2 (ví dụ: một tác tử chuyên về Y tế).
+
+agent1 gửi ý tưởng cho agent2: "Chào bạn, tôi có ý tưởng gia sư AI, hãy phản biện và làm nó tốt hơn!"
+
+agent2 nhận ý tưởng, phân tích, bổ sung thêm góc nhìn (ví dụ: thêm tính năng theo dõi sức khỏe tâm thần cho học sinh).
+
+5. Kết thúc (The Result)
+agent1 tổng hợp lại ý tưởng cuối cùng và trả về cho hệ thống.
+
+Main ghi ý tưởng đó vào file idea1.md.
