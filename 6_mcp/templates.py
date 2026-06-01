@@ -84,3 +84,58 @@ Here is the current datetime:
 Now, carry out analysis, make your decision and execute trades. Your account name is {name}.
 After you've executed your trades, send a push notification with a brief sumnmary of trades and the health of the portfolio, then
 respond with a brief 2-3 sentence appraisal of your portfolio and its outlook."""
+
+
+# Đây là file prompts.py. Ý nghĩa của nó là đóng vai trò là "Người soạn thảo tài liệu điều hướng" (System Instruction Architect). Thay vì hard-code các câu lệnh vào Agent, file này tập trung hóa toàn bộ các câu lệnh hướng dẫn (prompts) để đảm bảo tính nhất quán.
+
+# 1. Ý nghĩa tổng thể
+# Trong lập trình AI Agent, "cách bạn nói" quyết định "cách Agent thực hiện". File này định nghĩa:
+
+# Persona (Nhân cách): Agent nên hành xử như một nhà nghiên cứu hay một trader.
+
+# Quy trình làm việc (Workflow): Các bước cụ thể Agent phải tuân theo (ví dụ: nghiên cứu -> ra quyết định -> giao dịch -> thông báo -> đánh giá).
+
+# Bối cảnh động (Dynamic Context): Chèn dữ liệu thực tế (thời gian, tài khoản, chiến lược) vào câu lệnh trước khi gửi cho LLM.
+
+# 2. Giải thích từng đoạn code
+# A. Cấu hình thông báo theo dữ liệu thị trường
+# Python
+
+
+# if is_realtime_polygon:
+#     note = "..."
+# elif is_paid_polygon:
+#     note = "..."
+# else:
+#     note = "..."
+# Ý nghĩa: Thông báo cho Agent biết "Bạn có quyền truy cập dữ liệu nào".
+
+# Giải thích: Điều này rất quan trọng vì nếu Agent biết nó có dữ liệu Realtime, nó sẽ tự tin giao dịch lướt sóng. Nếu chỉ có dữ liệu cuối ngày (EOD), nó sẽ hiểu rằng mình chỉ nên đầu tư dài hạn.
+
+# B. Hướng dẫn cho Nhà nghiên cứu (researcher_instructions)
+# Ý nghĩa: Định nghĩa phương pháp làm việc của Researcher.
+
+# Giải thích: Nó yêu cầu Agent phải "thông minh" hơn (thực hiện nhiều lượt tìm kiếm, tóm tắt kết quả) và phải sử dụng Knowledge Graph để lưu trữ thông tin. Đây là cách tạo ra một Agent có bộ nhớ dài hạn thay vì chỉ trả lời một lần rồi quên.
+
+# C. Hướng dẫn cho Trader (trader_instructions)
+# Ý nghĩa: Thiết lập quy trình giao dịch cho Trader.
+
+# Giải thích: * Agent được nhắc nhở về tên và chiến lược của mình.
+
+# Quy trình bắt buộc: Sau khi trade, phải gửi push notification rồi mới được gửi phản hồi. Đây là cách ép buộc AI tuân thủ đúng quy trình quản lý tài sản mà bạn mong muốn.
+
+# D. Các thông báo hành động (trade_message & rebalance_message)
+# Đây là những câu lệnh (prompts) được gửi vào những thời điểm cụ thể:
+
+# trade_message: Được dùng khi bạn muốn Agent chủ động tìm kiếm cơ hội mới (tấn công).
+
+# rebalance_message: Được dùng khi bạn muốn Agent xem xét lại tài sản đang nắm giữ (phòng thủ/tái cấu trúc).
+
+# Đặc điểm chung: Cả hai đều chèn dữ liệu thực (account và strategy) vào prompt. Điều này biến câu lệnh tĩnh thành một bối cảnh động, giúp Agent nhìn thấy chính xác số dư và danh mục hiện tại để đưa ra quyết định mua/bán chuẩn xác.
+
+# Tại sao file này lại quan trọng?
+# Tính bảo trì: Nếu bạn muốn đổi phong cách nói chuyện của Agent, bạn chỉ cần sửa file này mà không cần chạm vào logic của accounts_server hay market.py.
+
+# Khả năng tùy biến: Bằng cách nhúng {datetime.now()}, bạn đảm bảo Agent luôn nhận thức được thời gian, tránh trường hợp nó sử dụng dữ liệu cũ lỗi thời.
+
+# Tính nhất quán: Dù bạn gọi Agent vào lúc nào, nó cũng sẽ luôn tuân thủ đúng quy trình "nghiên cứu -> thực thi -> thông báo -> đánh giá" nhờ các khuôn mẫu (template) này.

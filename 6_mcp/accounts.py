@@ -184,3 +184,72 @@ if __name__ == "__main__":
     print(f"Total Portfolio Value: {account.calculate_portfolio_value()}")
     print(f"Profit/Loss: {account.get_profit_loss()}")
     print(f"Transactions: {account.list_transactions()}")
+
+
+# Đoạn code này định nghĩa mô hình dữ liệu và logic nghiệp vụ cho một ứng dụng mô phỏng giao dịch chứng khoán. Nó sử dụng thư viện Pydantic để đảm bảo dữ liệu luôn đúng định dạng (type safety) và lưu trữ trạng thái người dùng vào cơ sở dữ liệu.
+
+# Dưới đây là ý nghĩa chi tiết từng phần:
+
+# 1. Ý nghĩa tổng thể
+# Đây là "bộ não" quản lý tài sản của người dùng. Hệ thống này cho phép AI Agent:
+
+# Theo dõi tiền mặt và số lượng cổ phiếu.
+
+# Thực hiện mua/bán (với chi phí chênh lệch SPREAD).
+
+# Lưu trữ lịch sử giao dịch.
+
+# Tính toán giá trị danh mục và lợi nhuận/thua lỗ (PnL).
+
+# 2. Giải thích từng thành phần
+# A. Khai báo dữ liệu (Transaction & Account)
+# Transaction: Lưu lại chi tiết một lần giao dịch (mã cổ phiếu, số lượng, giá, thời gian, lý do).
+
+# Account: Lưu trữ trạng thái toàn bộ của người dùng (tên, số dư, chiến lược, danh mục cổ phiếu đang giữ, lịch sử giao dịch). Việc kế thừa từ BaseModel của Pydantic giúp việc chuyển đổi sang JSON/Dictionary trở nên cực kỳ dễ dàng.
+
+# B. Cơ chế quản lý dữ liệu (Persistence)
+# Python
+
+
+# @classmethod
+# def get(cls, name: str):
+#     fields = read_account(name.lower())
+#     # Nếu không tìm thấy, tạo tài khoản mới với số dư mặc định 10.000
+#     if not fields: ...
+#     return cls(**fields)
+# Ý nghĩa: Đây là mẫu thiết kế Factory. Thay vì tạo object bằng Account(...), ta gọi Account.get(name). Nếu người dùng đã có tài khoản, nó tải từ DB; nếu chưa, nó khởi tạo tài khoản mới.
+
+# C. Các hàm giao dịch (Logic chính)
+# buy_shares / sell_shares:
+
+# Kiểm tra: Kiểm tra xem người dùng có đủ tiền (để mua) hoặc đủ cổ phiếu (để bán) hay không.
+
+# Tính toán giá: Áp dụng SPREAD (0.2%) vào giá thị trường. Mua thì giá cao hơn một chút, bán thì giá thấp hơn một chút – điều này mô phỏng thực tế phí giao dịch hoặc độ chênh lệch cung cầu.
+
+# Cập nhật: Tự động trừ/cộng tiền trong balance và cập nhật holdings.
+
+# D. Hàm tính toán báo cáo
+# Python
+
+
+# def report(self) -> str:
+#     portfolio_value = self.calculate_portfolio_value()
+#     # ...
+#     data["total_portfolio_value"] = portfolio_value
+#     return json.dumps(data)
+# Ý nghĩa: Đây là hàm quan trọng nhất để giao tiếp với AI. Nó tổng hợp dữ liệu, tính toán PnL (lợi nhuận/thua lỗ) thời gian thực và trả về một chuỗi JSON để AI có thể đọc và hiểu tình trạng tài khoản hiện tại.
+
+# Tóm tắt luồng hoạt động
+# Khởi tạo: Account.get("TenNguoiDung") lấy dữ liệu cũ hoặc tạo mới.
+
+# Tương tác: Gọi buy_shares(...) hoặc sell_shares(...). Mỗi lần gọi, hệ thống sẽ:
+
+# Kiểm tra tính hợp lệ.
+
+# Thực hiện thay đổi tài sản.
+
+# Lưu log bằng write_log.
+
+# Tự động lưu trạng thái mới vào DB qua self.save().
+
+# Báo cáo: Gọi report() để lấy toàn bộ dữ liệu dưới dạng JSON (thường dùng để gửi cho LLM phân tích).

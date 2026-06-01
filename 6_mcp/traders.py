@@ -129,3 +129,64 @@ class Trader:
         except Exception as e:
             print(f"Error running trader {self.name}: {e}")
         self.do_trade = not self.do_trade
+
+
+# Đây là file trader.py, đây là file điều phối trung tâm (Orchestrator) của toàn bộ hệ thống. Nếu các file trước định nghĩa công cụ, dữ liệu và nhân cách, thì file này là "bộ não" thực sự – nó kết nối mọi thứ lại với nhau để tạo ra một Agent hoàn chỉnh.
+
+# 1. Ý nghĩa tổng thể
+# Đoạn code này đóng vai trò là một Trình quản lý vòng đời (Lifecycle Manager) cho một nhà giao dịch AI. Nó:
+
+# Kết nối các mô hình: Định cấu hình kết nối tới OpenAI, DeepSeek, Grok, hoặc Gemini thông qua OpenRouter.
+
+# Tích hợp MCP: Khởi động tất cả các MCP Server (Accounts, Market, Researcher, Memory) cùng một lúc.
+
+# Thực thi quy trình: Chạy quy trình giao dịch hoặc tái cân bằng danh mục (run_agent) và ghi lại toàn bộ hành trình bằng cơ chế trace.
+
+# 2. Giải thích chi tiết các phần
+# A. Cấu hình mô hình ngôn ngữ (LLM)
+# Python
+
+
+# def get_model(model_name: str):
+#     # ... logic chọn client (OpenRouter, DeepSeek, etc) ...
+# Ý nghĩa: Cho phép bạn linh hoạt thay đổi "bộ não" của Agent mà không làm thay đổi logic nghiệp vụ. Bạn có thể dùng gpt-4o để giao dịch hoặc dùng deepseek để thử nghiệm các chiến lược mới.
+
+# B. Khởi tạo Agent và Công cụ
+# Python
+
+
+# async def create_agent(self, trader_mcp_servers, researcher_mcp_servers) -> Agent:
+#     tool = await get_researcher_tool(...)
+#     self.agent = Agent(..., tools=[tool], mcp_servers=trader_mcp_servers)
+# Ý nghĩa: Cấp cho Agent các "kỹ năng".
+
+# Giải thích: Bạn thấy sự kết hợp thông minh ở đây: researcher_mcp_servers được chuyển đổi thành một Tool và nhúng vào bên trong Agent Trader. Điều này có nghĩa là khi Trader cần thông tin, nó có thể trực tiếp gọi đến Researcher như gọi một hàm Python bình thường.
+
+# C. Thiết lập môi trường MCP (run_with_mcp_servers)
+# Python
+
+
+# async with AsyncExitStack() as stack:
+#     trader_mcp_servers = [...]
+# Ý nghĩa: Đảm bảo tất cả các server được khởi động và tắt đi một cách an toàn khi chương trình dừng. AsyncExitStack là cách làm chuẩn trong Python để quản lý hàng loạt tài nguyên bất đồng bộ, tránh lỗi treo server hoặc rò rỉ bộ nhớ.
+
+# D. Cơ chế ghi vết (run_with_trace)
+# Python
+
+
+# with trace(trace_name, trace_id=trace_id):
+#     await self.run_with_mcp_servers()
+# Ý nghĩa: Bao bọc toàn bộ quá trình chạy của Agent trong một "lớp quan sát". Nhờ đó, file tracers.py (mà bạn đã hỏi trước đó) có thể theo dõi từng bước di chuyển của Agent và ghi log vào cơ sở dữ liệu.
+
+# 3. Tóm tắt luồng hoạt động khi bạn gọi run():
+# Thiết lập: Gọi get_model để xác định mô hình LLM.
+
+# Khởi động: Khởi chạy danh sách các server thông qua AsyncExitStack.
+
+# Chuẩn bị: Lấy báo cáo tài khoản hiện tại (get_account_report) và chiến lược của Agent.
+
+# Soạn thảo: Ghép các dữ liệu này vào template trade_message hoặc rebalance_message.
+
+# Thực thi: Gọi Runner.run để AI bắt đầu quá trình tư duy và thực hiện giao dịch.
+
+# Kết thúc: Ghi log vào file .db thông qua trace.

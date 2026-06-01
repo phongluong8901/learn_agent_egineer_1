@@ -1,0 +1,53 @@
+Bước 1: Chuẩn bị môi trường (Cài đặt)
+Cài đặt Python 3.10+: Đảm bảo máy bạn đã có Python.
+
+Cài đặt các gói cần thiết: Tạo một file requirements.txt và cài đặt:
+
+Bash
+
+
+pip install mcp openai requests pydantic python-dotenv gradio pandas plotly agents
+Cài đặt uv (Để chạy MCP server): Hệ thống của bạn sử dụng uv để quản lý các server.
+
+Truy cập astral.sh/uv để cài đặt.
+
+Bước 2: Cấu hình hệ thống (.env)
+Bạn cần tạo một file tên là .env trong thư mục gốc của dự án và điền các khóa API vào:
+
+Plaintext
+
+
+POLYGON_API_KEY=your_polygon_key_here
+POLYGON_PLAN=free # hoặc paid/realtime
+PUSHOVER_USER=your_user_key
+PUSHOVER_TOKEN=your_token
+OPENROUTER_API_KEY=your_key
+# Thêm các API key khác nếu cần (DeepSeek, Grok, v.v.)
+RUN_EVERY_N_MINUTES=60
+Bước 3: Khởi tạo dữ liệu
+Trước khi chạy dashboard, hãy chạy file traders.py để khởi tạo cấu trúc tài khoản cho các Agent:
+
+Bash
+
+
+python traders.py
+Lệnh này sẽ tạo ra file accounts.db và thiết lập nhân cách cho 4 Agent (Warren, George, Ray, Cathie).
+
+Bước 4: Chạy hệ thống
+Bạn có hai cách để vận hành:
+
+Chỉ chạy Dashboard (để theo dõi):
+
+Bash
+
+
+python app.py
+Lệnh này sẽ mở trình duyệt và hiển thị dashboard Gradio. Tuy nhiên, nếu bạn chưa chạy Agent, bảng giá sẽ trống.
+
+Chạy bộ lập lịch Agent (để bắt đầu giao dịch):
+
+Bash
+
+
+python main.py
+Đây là lệnh quan trọng nhất. Nó sẽ kích hoạt vòng lặp run_every_n_minutes. Hệ thống sẽ bắt đầu nghiên cứu, ra quyết định và thực hiện các lệnh giao dịch.

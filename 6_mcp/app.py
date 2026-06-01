@@ -188,3 +188,54 @@ def create_ui():
 if __name__ == "__main__":
     ui = create_ui()
     ui.launch(inbrowser=True)
+
+# Đây là file app.py (hoặc ui.py), đóng vai trò là lớp giao diện người dùng (Presentation Layer). Nó sử dụng thư viện Gradio để biến toàn bộ dữ liệu thô từ cơ sở dữ liệu và các Agent thành một Dashboard tài chính trực quan, cập nhật thời gian thực.
+
+# 1. Ý nghĩa tổng thể
+# Đoạn code này hiện thực hóa toàn bộ hệ thống bằng một giao diện web. Nó cho phép bạn:
+
+# Theo dõi trực quan: Xem danh mục đầu tư, biểu đồ lợi nhuận, và lịch sử giao dịch của tất cả các "trader" cùng lúc.
+
+# Quan sát hành vi: Xem các log hành động của Agent chạy theo thời gian thực (nhờ gr.Timer).
+
+# Trải nghiệm: Tự động làm mới dữ liệu mà không cần tải lại trang web.
+
+# 2. Giải thích chi tiết các thành phần chính
+# A. Lớp Trader (Giao diện Data Provider)
+# Đây không phải là Trader trong trader.py (logic chạy Agent), mà là Trader phiên bản dành cho giao diện.
+
+# get_portfolio_value_chart: Sử dụng Plotly để vẽ biểu đồ đường (line chart) biểu diễn sự biến động giá trị tài sản qua thời gian.
+
+# get_holdings_df / get_transactions_df: Chuyển đổi dữ liệu từ danh sách Python sang pandas.DataFrame, giúp Gradio hiển thị bảng dữ liệu cực kỳ đẹp mắt và dễ quản lý.
+
+# get_logs: Hàm này rất hay ở chỗ nó dùng mapper (đã định nghĩa trong code) để tô màu cho log (ví dụ: Log về "tài khoản" màu đỏ, "agent" màu xanh) giúp bạn dễ dàng quét bằng mắt các hành động của AI.
+
+# B. Lớp TraderView (Giao diện hiển thị)
+# Đây là cách tổ chức giao diện theo cụm.
+
+# Cấu trúc: Mỗi TraderView định nghĩa một cột (gr.Column) chứa tiêu đề, biểu đồ, bảng holdings, bảng giao dịch và log.
+
+# gr.Timer: Đây là "nhịp đập" của giao diện.
+
+# timer (120s): Cứ 2 phút sẽ reload lại dữ liệu biểu đồ và bảng giá.
+
+# log_timer (0.5s): Cứ nửa giây sẽ cập nhật log mới từ cơ sở dữ liệu. Điều này tạo cảm giác hệ thống đang "sống" và làm việc rất tích cực.
+
+# C. Hàm khởi tạo create_ui
+# gr.Blocks: Đây là thành phần gốc của Gradio. Nó cho phép bạn sắp xếp các hàng (Row) và cột (Column) một cách linh hoạt.
+
+# fill_width=True: Đảm bảo dashboard chiếm toàn bộ chiều ngang màn hình, tối ưu không gian hiển thị cho 4 Trader cùng một lúc.
+
+# css và js: Nhúng các cấu hình từ util.py (đã giải thích ở phần trước) để ép buộc Dark Mode và các hiệu ứng màu sắc.
+
+# 3. Tại sao cấu trúc này lại hiệu quả?
+# Cô lập hóa: Bạn thấy mỗi Trader có một TraderView riêng. Điều này có nghĩa là bạn có thể thêm bao nhiêu Trader tùy ý vào danh sách names trong file trading_floor.py, và giao diện sẽ tự động co giãn (for trader_view in trader_views: ...) để hiển thị hết.
+
+# Tính đồng bộ: Nhờ sử dụng Database làm nguồn dữ liệu duy nhất, UI không bao giờ xung đột với các Agent đang chạy ngầm. UI chỉ đơn giản là "đọc" những gì Database đang ghi lại.
+
+# Lưu ý khi sử dụng:
+# Khi bạn chạy python app.py, nó sẽ mở một trình duyệt. Hãy chú ý:
+
+# Biểu đồ: Nếu Account.portfolio_value_time_series đang trống, biểu đồ sẽ chưa xuất hiện dữ liệu ngay (cần chờ Agent thực hiện ít nhất một giao dịch).
+
+# Log: Nếu log chạy quá nhanh, bạn có thể tăng thời gian log_timer để tiết kiệm tài nguyên CPU.

@@ -1,0 +1,52 @@
+Chào bạn, để hiểu rõ tại sao hệ thống này được xây dựng như vậy, chúng ta hãy nhìn vào "bộ máy" tài chính mà bạn đang sở hữu.
+
+1. Workflow: "Dòng chảy" của tiền và thông tin
+Hệ thống của bạn vận hành theo một vòng lặp kín (Closed-loop):
+
+Quan sát (Market Monitoring): market.py lấy dữ liệu giá thời gian thực từ Polygon.
+
+Tư duy (Agents): Các Agent (Warren, George...) nhận dữ liệu này, kết hợp với chiến lược (prompts) và lịch sử giao dịch (memory) để ra quyết định.
+
+Hành động (Execution): Agent gọi accounts_server để thực hiện mua/bán.
+
+Thông báo (Feedback): Gửi thông báo tới push_server và ghi nhật ký vào database.py.
+
+Quan sát (Visualization): app.py (Gradio) liên tục "đọc" dữ liệu từ database để vẽ lại biểu đồ cho bạn xem.
+
+2. Tại sao lại dùng Multi-Agent và Event-Driven?
+Tại sao là Multi-Agent (Nhiều tác nhân)?
+Chuyên môn hóa (Specialization): Bạn không thể bắt một AI vừa giỏi lướt sóng (Cathie) vừa giỏi đầu tư giá trị (Warren). Khi tách thành nhiều Agent, mỗi Agent có "nhân cách" và mục tiêu riêng, giúp chiến lược đầu tư của bạn đa dạng hóa (Diversified) thay vì chỉ dựa vào một luồng tư duy.
+
+Đối trọng (Check and Balance): Khi các Agent có mục tiêu trái ngược nhau, hệ thống của bạn giống như một sàn giao dịch thu nhỏ. Bạn có thể quan sát xem "lập trường" nào đang thắng thế trong điều kiện thị trường hiện tại.
+
+Tại sao là Event-Driven (Hướng sự kiện)?
+Chủ động thay vì bị động: Thay vì ngồi đợi bạn bấm nút, hệ thống tự động "thức dậy" mỗi N phút (main.py) hoặc khi có biến động giá.
+
+Tách biệt logic (Decoupling): Khi bạn gửi một lệnh push, push_server không cần biết bạn là Warren hay George. Nó chỉ cần biết có một "sự kiện" cần gửi tin. Điều này giúp hệ thống cực kỳ ổn định – nếu market_server bị lỗi, hệ thống ghi log vẫn hoạt động bình thường, không làm sập toàn bộ chương trình.
+
+3. Áp dụng vào thực tế như thế nào?
+Bạn đã có nền tảng code rất mạnh, bước tiếp theo để "thực chiến" là:
+
+A. Chiến lược "Người gác cổng" (The Controller)
+Thay vì để 4 Agent tự ý mua bán vô tội vạ, bạn có thể tạo thêm một "Agent quản trị rủi ro".
+
+Cách làm: Trước khi accounts_server thực hiện lệnh mua của "Cathie", nó phải gửi dữ liệu sang "Agent quản trị rủi ro". Nếu tổng tài khoản lỗ quá 10%, "Agent quản trị" sẽ chặn lệnh đó lại.
+
+B. Áp dụng cho từng giai đoạn thị trường
+Bạn có thể cấu hình main.py để thay đổi chiến lược theo thời gian:
+
+Thị trường tăng (Bull market): Tăng quyền ưu tiên (weight) cho Agent "Cathie" (thích đột phá).
+
+Thị trường giảm (Bear market): Tăng quyền ưu tiên cho Agent "Warren" (thích giá trị/phòng thủ).
+
+C. Tối ưu bộ nhớ (Knowledge Graph)
+Trong researcher_mcp, bạn đang có công cụ mcp-memory-libsql.
+
+Cách áp dụng: Khi Agent tìm thấy tin tức về việc "Fed tăng lãi suất", hãy lưu nó vào Knowledge Graph. Trong lần chạy tiếp theo, Agent "Ray" sẽ tự động truy vấn thông tin này để điều chỉnh danh mục mà không cần tìm kiếm lại từ đầu.
+
+Lời khuyên để chạy thành công:
+Bắt đầu nhỏ: Chỉ chạy với 1 Agent (Warren) trước.
+
+Kiểm tra log: Sau 1 giờ chạy, hãy mở accounts.db ra xem các cột message và type. Nếu thấy các lệnh Started và Ended khớp nhau, hệ thống của bạn đang chạy hoàn hảo.
+
+Monitor: Nếu bạn cảm thấy hệ thống hoạt động quá chậm, hãy tăng RUN_EVERY_N_MINUTES lên, vì việc gọi API từ LLM tốn thời gian hơn bạn nghĩ.
